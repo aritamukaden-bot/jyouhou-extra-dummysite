@@ -281,9 +281,7 @@
 
   /* [SIG-2] ハンバーガーメニューが分かりにくいアイコン */
   body.f-hamburger .hamburger span { display: none; }
-  body.f-hamburger .hamburger { left: auto; right: 10px; }
   body.f-hamburger .hamburger::after { content: "◎"; color: #8a8a8a; font-size: 20px; }
-  body.f-hamburger .help-btn { left: 10px; right: auto; }
 
   /* [SIG-3] 日付送りの矢印が意味のわからない記号 */
   body.f-arrowmark .date-nav .circle-btn[data-act="d"] svg { display: none; }
@@ -405,11 +403,11 @@ const NOTICES = [
   { id: 15, t: '【大切なお知らせ】文部科学省「全国学生調査」へのご協力のお願い', imp: false, isNew: false, from: '教務課' },
 ];
 const COURSES = [
-  { day: '火曜日', per: '2限', name: '臨床心理学演習', code: '3802', isNew: true, mat: true },
-  { day: '水曜日', per: '5限', name: '教職実践演習(中高)', code: '8539' },
-  { day: '実習', name: '卒業論文 [末木]', code: '3902' },
-  { day: '実習', name: '教育実習事前・事後指導(中高) [情報]', code: '8566' },
-  { day: '実習', name: '教育実習2 [情報]', code: '8567' },
+  { day: '月曜日', per: '1限', name: '英語コミュニケーションⅠ', code: '1101', isNew: true, mat: true },
+  { day: '月曜日', per: '3限', name: '情報リテラシー', code: '1205' },
+  { day: '水曜日', per: '2限', name: '日本語表現', code: '1312' },
+  { day: '木曜日', per: '4限', name: '基礎ゼミナール', code: '1420' },
+  { day: '金曜日', per: '1限', name: 'スポーツ実技', code: '1503' },
 ];
 const MENU = [
   ['top', 'ポータルトップ(スマートフォン)', true],
@@ -689,7 +687,7 @@ function viewDrawer() {
   }
   return `
   <div class="drawer-bg" style="display:${drawerOpen ? 'block' : 'none'}" data-act="closedrawer"></div>
-  <nav class="drawer ${drawerOpen ? 'open' : ''}" style="${on('hamburger') ? 'left:auto;right:0;transform:translateX(' + (drawerOpen ? '0' : '110%') + ')' : ''}">
+  <nav class="drawer ${drawerOpen ? 'open' : ''}">
     ${items.map(([h, l, g]) => `<a class="${g ? 'gray' : ''}" data-go="#/${h}">${esc(l)}${CHEV}</a>`).join('')}
   </nav>`;
 }
