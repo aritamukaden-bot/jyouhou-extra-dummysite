@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAKO Portal -ダミーサイト-</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #3c3c3c;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    color: #222;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .phone {
+    position: relative;
+    max-width: 420px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #fff;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; }
+  a { color: inherit; }
+
+  /* ================= ログイン画面 ================= */
+  .login { padding: 28px 16px 40px; }
+  .logo-wako { display: flex; flex-direction: column; align-items: flex-start; margin: 8px 0 0 14px; }
+  .logo-wako .small { font-size: 11px; color: #2e7d32; font-weight: bold; margin-left: 150px; margin-bottom: -2px; }
+  .logo-wako .bar {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #2f7d32; color: #fff; font-weight: bold; letter-spacing: 1px;
+    padding: 2px 14px 2px 26px; font-size: 20px;
+    clip-path: polygon(0 100%, 12% 0, 100% 0, 100% 100%);
+  }
+  .logo-wako .dummy { font-size: 12px; color: #2f7d32; font-weight: bold; margin: 4px 0 0 2px; }
+  .logo-up { text-align: center; margin: 18px 0 18px; font-weight: bold; color: #1f2a5c; letter-spacing: .5px; }
+  .logo-up .rx { color: #c0392b; font-size: 11px; vertical-align: super; }
+  .logo-up .sub { display: block; font-size: 8px; letter-spacing: 1px; color: #333; }
+  .login-box { background: #dedede; padding: 20px 12px 28px; }
+  .login-box input[type=text], .login-box input[type=password] {
+    width: 100%; height: 50px; border: 2px solid #999; border-radius: 10px;
+    font-size: 18px; text-align: center; margin-bottom: 12px; background: #fff; color: #222;
+  }
+  .login-box input::placeholder { color: #777; }
+  .btn-login {
+    display: block; width: 100%; height: 54px; margin-top: 10px;
+    background: #22577a; color: #fff; border: none; border-radius: 6px;
+    font-size: 22px; font-weight: bold; cursor: pointer;
+    box-shadow: 0 2px 3px rgba(0,0,0,.25);
+  }
+  .btn-login:active { filter: brightness(.9); }
+  .auto-login { display: flex; align-items: center; gap: 10px; margin: 26px 0 0 18px; font-weight: bold; font-size: 15px; cursor: pointer; }
+  .auto-login input { width: 26px; height: 26px; accent-color: #22577a; margin: 0; cursor: pointer; }
+  .pc-link { display: block; text-align: center; margin: 22px 0; color: #3b7bbf; font-weight: bold; font-size: 17px; text-decoration: underline; letter-spacing: 2px; }
+  .login-error { color: #c0392b; font-weight: bold; text-align: center; margin-top: 12px; font-size: 14px; }
+  .dummy-note { font-size: 12px; color: #555; text-align: center; margin-top: 10px; }
+
+  .notice-box { border: 1.5px dashed #555; padding: 14px 10px 18px; font-size: 15px; line-height: 1.6; }
+  .notice-box h2 { font-size: 20px; margin: 14px 0 6px; border-left: 6px solid #4f8a3a; padding-left: 10px; line-height: 1.4; }
+  .notice-box h2:first-child { margin-top: 0; }
+  .notice-box .label { display: inline-block; background: #999; color: #fff; font-weight: bold; padding: 0 20px; margin: 4px 0; }
+  .notice-box ul { margin: 2px 0; padding-left: 32px; }
+  .notice-box li::marker { color: #aaa; }
+  .notice-box .indent { padding-left: 32px; }
+  .notice-box .red { color: #d9534f; font-weight: bold; }
+  .notice-box .maint { color: #d9534f; font-weight: bold; font-size: 20px; text-align: center; margin: 10px 0; }
+  .env-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .env-table th, .env-table td { border: 1px solid #ccc; padding: 4px; vertical-align: top; }
+  .env-table thead th { background: #999; color: #fff; }
+  .env-table .sub th { background: #eee; color: #222; font-weight: normal; }
+
+  /* ================= アプリ共通 ================= */
+  .app-header {
+    position: sticky; top: 0; z-index: 20;
+    height: 52px; background: #565656; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .hamburger { position: absolute; left: 10px; top: 6px; width: 42px; height: 40px; background: none; border: none; cursor: pointer; padding: 6px; }
+  .hamburger span { display: block; height: 4px; background: #fff; margin: 5px 0; border-radius: 1px; }
+  .help-btn { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: none; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; }
+  .page-title { background: #5c5c5c; color: #fff; text-align: center; font-size: 19px; padding: 14px 0; border-top: 1px solid #777; }
+  .content { padding: 0 10px 40px; }
+  .chev {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #ddd;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .chev::after { content: ""; width: 8px; height: 8px; border-right: 3px solid #fff; border-top: 3px solid #fff; transform: rotate(45deg); margin-left: -3px; }
+
+  /* 日付ナビ */
+  .date-head { text-align: center; font-size: 28px; font-weight: bold; color: #555; padding: 14px 0 12px; border-bottom: 1px solid #ccc; }
+  .date-nav { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid #ccc; }
+  .circle-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #bbb; background: radial-gradient(#fafafa, #e3e3e3); cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .circle-btn svg { width: 22px; height: 22px; }
+  .today-btn { height: 54px; padding: 0 24px; border: 1.5px solid #999; border-radius: 6px; background: #fff; font-size: 18px; font-weight: bold; cursor: pointer; margin: 0 4px; }
+  .cal-btn { position: absolute; right: 0; }
+
+  /* カレンダー */
+  .calendar { position: absolute; z-index: 30; left: 50%; transform: translateX(-50%); top: 92px; width: 300px; background: #fff; border: 1px solid #aaa; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  .calendar .cal-top { display: flex; justify-content: space-between; align-items: center; padding: 6px; font-weight: bold; font-size: 14px; }
+  .calendar table { width: 100%; border-collapse: collapse; }
+  .calendar th { background: #555; color: #ddd; font-size: 13px; padding: 6px 0; border: 1px solid #888; }
+  .calendar td { height: 42px; text-align: center; border: 1px solid #aaa; font-weight: bold; font-size: 16px; cursor: pointer; }
+  .calendar td.sel { background: #777; color: #fff; }
+  .calendar td:empty { cursor: default; }
+
+  /* 重要・期限ありテーブル */
+  .sect { border: 1px solid #aaa; margin-top: 12px; }
+  .sect-row { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; min-height: 70px; border-bottom: 1px solid #aaa; cursor: pointer; font-weight: bold; font-size: 17px; }
+  .sect-row:last-child { border-bottom: none; }
+  .sect-head { color: #c0392b; justify-content: flex-start; gap: 12px; font-size: 18px; min-height: 70px; }
+  .minus { width: 30px; height: 30px; border-radius: 50%; background: #ddd; position: relative; flex: 0 0 auto; }
+  .minus::after { content: ""; position: absolute; left: 7px; right: 7px; top: 13px; height: 4px; background: #fff; }
+  .minus.plus::before { content: ""; position: absolute; top: 7px; bottom: 7px; left: 13px; width: 4px; background: #fff; }
+
+  /* アイコン行 */
+  .icon-row { display: flex; gap: 20px; padding: 18px 10px 6px; }
+  .icon-item { position: relative; width: 82px; background: none; border: none; text-align: center; cursor: pointer; padding: 0; font-size: 14px; color: #222; }
+  .icon-item svg { width: 64px; height: 64px; display: block; margin: 0 auto 8px; }
+  .badge { position: absolute; top: -8px; right: 2px; min-width: 32px; height: 32px; border-radius: 16px; background: #c0392b; color: #fff; font-weight: bold; font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .badge.dot { min-width: 32px; }
+
+  .wide-btn { display: flex; align-items: center; width: 100%; min-height: 58px; border: 1.5px solid #999; border-radius: 6px; background: #fff; font-size: 19px; font-weight: bold; cursor: pointer; margin-top: 14px; padding: 0 12px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .wide-btn .t { flex: 1; text-align: center; }
+  .pen { width: 32px; height: 32px; border-radius: 50%; background: #ddd; display: inline-flex; align-items: center; justify-content: center; }
+
+  .card { border: 1.5px solid #999; border-radius: 6px; margin-top: 14px; overflow: hidden; }
+  .card-h { background: #565656; color: #fff; padding: 10px 14px; font-size: 15px; }
+  .card-b { padding: 12px 14px; font-size: 15px; }
+  .card-b .ev { padding: 6px 0; border-bottom: 1px dashed #ccc; display: flex; justify-content: space-between; gap: 8px; }
+  .card-b .ev:last-child { border-bottom: none; }
+  .card-b .ev button { border: 1px solid #aaa; background: #f5f5f5; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
+  .fav { border: 1.5px solid #999; border-radius: 6px 6px 0 0; margin-top: 14px; }
+  .fav-h { background: #eee; padding: 10px 14px; font-size: 15px; border-bottom: 2px solid #999; }
+  .fav a { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 60px; border-bottom: 1px solid #aaa; text-decoration: none; font-weight: bold; font-size: 17px; font-family: "Hiragino Mincho ProN", serif; }
+  .fav a .t { flex: 1; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+  .ext { width: 20px; height: 20px; flex: 0 0 auto; }
+
+  /* ドロワー */
+  .drawer-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0); display: none; }
+  .drawer { position: fixed; z-index: 41; top: 0; bottom: 0; width: 290px; background: #fff; box-shadow: 2px 0 6px rgba(0,0,0,.4); transform: translateX(-110%); transition: transform .2s; overflow-y: auto; }
+  .drawer.open { transform: translateX(0); }
+  .drawer a { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 20px; min-height: 42px; border-bottom: 1px solid #aaa; font-weight: bold; font-size: 14px; text-decoration: none; cursor: pointer; }
+  .drawer a.gray { background: #e3e3e3; min-height: 52px; }
+  .drawer .chev { width: 26px; height: 26px; background: #bbb; }
+
+  /* 掲示一覧 */
+  .search-bar { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 0; background: #565656; color: #fff; border-radius: 6px 6px 0 0; padding: 6px 6px 6px 20px; font-size: 15px; cursor: pointer; }
+  .plus-c { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #ccc; background: #fff; position: relative; }
+  .plus-c::before, .plus-c::after { content: ""; position: absolute; background: #777; }
+  .plus-c::before { left: 8px; right: 8px; top: 14px; height: 3px; }
+  .plus-c::after { top: 8px; bottom: 8px; left: 14px; width: 3px; }
+  .search-panel { border: 1px solid #aaa; padding: 10px; font-size: 14px; }
+  .search-panel input { width: 100%; height: 38px; font-size: 15px; padding: 0 8px; border: 1px solid #999; border-radius: 4px; }
+  .tabs { display: flex; margin: 20px 4px 0; border: 1px solid #aaa; }
+  .tabs button { flex: 1; height: 54px; border: none; border-right: 1px solid #aaa; background: #eee; font-weight: bold; font-size: 13px; cursor: pointer; padding: 0 2px; }
+  .tabs button:last-child { border-right: none; }
+  .tabs button.active { background: #fff; color: #e67e22; box-shadow: inset 0 0 0 1px #3a6e9e; }
+  .notice-list { border: 1px solid #aaa; border-radius: 6px; margin: 20px 0 0; overflow: hidden; }
+  .notice-item { position: relative; display: flex; align-items: center; gap: 8px; min-height: 66px; padding: 0 8px 0 12px; border-bottom: 1px solid #aaa; cursor: pointer; overflow: hidden; }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-item .t { flex: 1; font-weight: bold; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notice-item .imp { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: #c0392b; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+  .notice-item .sp { flex: 0 0 26px; }
+  .notice-item .new { position: absolute; right: -14px; top: 6px; transform: rotate(45deg); background: #f3f3f3; color: #d33; font-size: 10px; font-weight: bold; font-style: italic; padding: 0 16px; }
+  .notice-item.read .t { font-weight: normal; }
+  .empty { padding: 30px; text-align: center; color: #666; }
+
+  .detail { padding: 14px 6px; line-height: 1.8; font-size: 15px; }
+  .detail h3 { font-size: 18px; margin: 0 0 8px; }
+  .detail .meta { color: #555; font-size: 13px; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 12px; }
+  .back-btn { display: block; width: 100%; height: 50px; margin-top: 18px; border: 1.5px solid #999; border-radius: 6px; background: #fff; font-weight: bold; font-size: 16px; cursor: pointer; }
+
+  /* 授業・講座選択 */
+  .term { display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: bold; font-size: 18px; padding: 16px 0; }
+  .day-card { border: 1.5px solid #999; border-radius: 6px; margin: 0 2px 16px; overflow: hidden; }
+  .day-card .h { background: #565656; color: #fff; padding: 8px 14px; font-size: 15px; }
+  .course { display: flex; align-items: center; padding: 18px 12px 18px 24px; border-bottom: 1px solid #aaa; cursor: pointer; }
+  .course:last-child { border-bottom: none; }
+  .course .info { flex: 1; }
+  .course .per { font-weight: bold; font-size: 16px; }
+  .course .name { color: #8b2a22; font-weight: bold; font-size: 21px; }
+  .course .code { color: #222; font-size: 17px; font-weight: normal; margin-left: 6px; }
+  .course .newtag { display: inline-block; background: #e33; color: #fff; font-size: 9px; font-weight: bold; padding: 0 4px; border-radius: 2px; vertical-align: middle; }
+  .course .mat { display: inline-block; margin-top: 8px; background: #7a3b2e; color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 3px; font-weight: bold; }
+
+  /* モーダル */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; overflow: hidden; }
+  .modal .mh { background: #565656; color: #fff; padding: 12px 14px; font-weight: bold; }
+  .modal .mb { padding: 14px; font-size: 14px; }
+  .modal label { display: block; font-weight: bold; margin: 10px 0 4px; }
+  .modal input, .modal select { width: 100%; height: 40px; font-size: 15px; padding: 0 8px; border: 1px solid #999; border-radius: 4px; }
+  .modal .mf { display: flex; gap: 10px; padding: 0 14px 14px; }
+  .modal .mf button { flex: 1; height: 46px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .btn-primary { background: #22577a; color: #fff; border: none; }
+  .btn-sub { background: #fff; color: #333; border: 1.5px solid #999; }
+
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; z-index: 80; }
+
+  /* 言語切り替え（ログイン画面） */
+  .lang-row { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: -10px 4px 10px; font-size: 14px; font-weight: bold; color: #333; }
+  .lang-row select { height: 34px; font-size: 14px; border: 1.5px solid #999; border-radius: 6px; padding: 0 6px; background: #fff; }
+
+  /* お知らせポップアップ（ポータルトップ） */
+  .pop-bg { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pop { position: relative; width: 100%; max-width: 360px; background: #fff; border-radius: 10px; padding: 22px 18px 18px; text-align: center; }
+  .pop h4 { margin: 6px 0 10px; font-size: 18px; color: #22577a; }
+  .pop p { font-size: 14px; line-height: 1.7; margin: 0 0 14px; }
+  .pop .pop-go { display: block; width: 100%; height: 48px; border: none; border-radius: 6px; background: #22577a; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .pop .pop-close-text { display: block; width: 100%; height: 44px; margin-top: 8px; border: 1.5px solid #999; border-radius: 6px; background: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .close-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; border: none; background: #e6e6e6; color: #333; font-size: 22px; font-weight: bold; line-height: 40px; padding: 0; cursor: pointer; }
+
+  /* ================= 先生用パネル ================= */
+  .teacher { padding: 16px; font-size: 14px; line-height: 1.6; }
+  .teacher h2 { font-size: 18px; margin: 0 0 6px; }
+  .teacher .flaw { border: 1px solid #ccc; border-radius: 6px; padding: 10px; margin: 10px 0; }
+  .teacher .flaw label { display: flex; gap: 8px; align-items: flex-start; font-weight: bold; cursor: pointer; }
+  .teacher .flaw input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; }
+  .teacher .cat { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 3px; color: #fff; margin-right: 4px; }
+  .cat-ud { background: #2e7d32; } .cat-aff { background: #1565c0; } .cat-sig { background: #8e24aa; } .cat-acc { background: #c0392b; }
+  .teacher .where { color: #555; font-size: 12px; margin: 4px 0 0 28px; }
+  .teacher .why { margin: 4px 0 0 28px; font-size: 13px; }
+  .teacher .ans { display: none; }
+  .teacher.show-ans .ans { display: block; }
+  .teacher .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .teacher .row-btns button { padding: 8px 12px; border: 1px solid #999; border-radius: 6px; background: #f5f5f5; cursor: pointer; font-weight: bold; }
+
+  /* =====================================================
+     ここから「わざと悪くした」スタイル（先生用パネルでON/OFF）
+     ===================================================== */
+
+  /* [UD-1] コントラスト不足 */
+  body.f-contrast .sect-row,
+  body.f-contrast .date-head,
+  body.f-contrast .card-b { color: #c9c9c9 !important; }
+
+  /* [UD-2] 色だけで重要を表す（！アイコンを消して赤文字だけ） */
+  body.f-coloronly .notice-item .imp { display: none; }
+  body.f-coloronly .notice-item.important .t { color: #d0453a; }
+  body.f-coloronly .notice-item .sp { display: none; }
+  body.f-coloronly .sect-head { color: #222; }
+  body.f-coloronly .tabs button.active { color: #222; background: #f2f2f2; box-shadow: none; }
+
+  /* [UD-3] 文字が小さすぎる */
+  body.f-tiny .notice-box,
+  body.f-tiny .fav a { font-size: 10px !important; }
+  body.f-tiny .notice-box h2 { font-size: 12px; }
+
+  /* [AFF-1] ボタンがボタンに見えない（平らな文字だけ） */
+  body.f-flatbtn .btn-login { background: transparent; color: #888; box-shadow: none; font-size: 15px; font-weight: normal; text-align: right; }
+  /* 「マイスケジュールを追加する」が、下の「終日」「時間別」と同じ見出しの帯に見える */
+  body.f-flatbtn .wide-btn { border: none; border-radius: 0; box-shadow: none; background: #565656; color: #fff; font-weight: normal; font-size: 15px; min-height: 0; padding: 10px 14px; }
+  body.f-flatbtn .wide-btn .t { text-align: left; }
+  body.f-flatbtn .wide-btn .pen { display: none; }
+
+  /* [AFF-2] 押せないのに押せそうに見える */
+  body.f-fakebtn .card-h,
+  body.f-fakebtn .fav-h {
+    background: linear-gradient(#4a8fd0, #22577a); color: #fff; font-weight: bold;
+    box-shadow: 0 3px 0 #163a52; border-radius: 6px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  body.f-fakebtn .card-h::after, body.f-fakebtn .fav-h::after { content: "▶"; font-size: 12px; }
+
+  /* [AFF-3] タップ領域が小さい・ラベルを押しても反応しない */
+  body.f-smalltarget .auto-login input { width: 11px; height: 11px; }
+  body.f-smalltarget .auto-login { pointer-events: none; }
+  body.f-smalltarget .auto-login input { pointer-events: auto; }
+
+  /* [SIG-1] 押せる行に「›」がない／リンクに下線がない */
+  body.f-nochev .sect-row .chev,
+  body.f-nochev .notice-item .chev,
+  body.f-nochev .fav a .chev,
+  body.f-nochev .fav a .ext,
+  body.f-nochev .course .chev,
+  body.f-nochev .drawer .chev { display: none; }
+  body.f-nochev .pc-link { color: #222; text-decoration: none; font-weight: normal; }
+
+  /* [SIG-2] ハンバーガーメニューが分かりにくいアイコン */
+  body.f-hamburger .hamburger span { display: none; }
+  body.f-hamburger .hamburger { left: auto; right: 10px; }
+  body.f-hamburger .hamburger::after { content: "◎"; color: #8a8a8a; font-size: 20px; }
+  body.f-hamburger .help-btn { left: 10px; right: auto; }
+
+  /* [SIG-3] 日付送りの矢印が意味のわからない記号 */
+  body.f-arrowmark .date-nav .circle-btn[data-act="d"] svg { display: none; }
+  body.f-arrowmark .date-nav .circle-btn[data-act="d"]::after { color: #888; font-size: 18px; }
+  body.f-arrowmark .date-nav .circle-btn[data-v="-7"]::after { content: "◇"; }
+  body.f-arrowmark .date-nav .circle-btn[data-v="-1"]::after { content: "○"; }
+  body.f-arrowmark .date-nav .circle-btn[data-v="1"]::after  { content: "●"; }
+  body.f-arrowmark .date-nav .circle-btn[data-v="7"]::after  { content: "◆"; }
+
+  /* [ACC-1] 閉じる「×」が小さくてうすい（「閉じる」ボタンもない） */
+  body.f-smallx .close-x { width: 14px; height: 14px; font-size: 11px; line-height: 14px; background: none; color: #c8c8c8; font-weight: normal; top: 5px; right: 5px; }
+  body.f-smallx .pop-close-text { display: none; }
+
+  /* （未使用）バッジ（未読数）が出ない */
+  body.f-nobadge .badge { display: none; }
+  body.f-nobadge .notice-item .new { display: none; }
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+
+<script>
+/* =========================================================
+   WAKO Portal -ダミーサイト-
+   授業用のダミーサイトです。ID・パスワードはどこにも送信・保存しません。
+   ========================================================= */
+
+/* ---------- わざと悪くした箇所の一覧（先生用） ---------- */
+const FLAWS = [
+  // すべて「見ればおかしいとわかる」もの。1か所に1つの問題だけを入れている。本物の和光ポータル（＝正解）とくらべると違いがはっきりする。
+  { id: 'tiny',        cat: 'ud',  name: '文字が小さすぎて読めない',
+    where: 'ログイン画面の注意書き／ポータルトップのお気に入りリンク集',
+    who: '目が見えにくい人、お年寄り',
+    why: '10pxの文字はスマホでは読めない。拡大させるのは、使う人に負担を押しつけている。' },
+  { id: 'contrast',    cat: 'ud',  name: 'うすい灰色の文字で読みにくい',
+    where: 'ポータルトップの日付・「重要」「期限あり」欄・予定',
+    who: '目が見えにくい人、明るい屋外でスマホを見る人',
+    why: '背景と文字の色の差が小さいと読めない。だれにでも読める濃さが必要。' },
+  { id: 'coloronly',   cat: 'ud',  name: '「重要」が赤い文字だけ（！マークがない）',
+    where: '掲示一覧の重要な掲示',
+    who: '色の見分けが苦手な人',
+    why: '赤と黒の区別がつかない人もいる。色だけでなく「！」などの形や文字でも伝える。' },
+  { id: 'flatbtn',     cat: 'aff', name: 'ボタンがボタンに見えない',
+    where: 'ログイン画面の「LOGIN」（ただの文字）／ポータルトップの「マイスケジュールを追加する」（下の「終日」「時間別」と同じ見出しの帯に見える）',
+    who: 'だれでも（どこを押せばいいか迷う）',
+    why: '枠・影・ボタンらしい形がないと「押せる」と感じない。見出しと同じ見た目だと、ただの見出しだと思ってしまう。' },
+  { id: 'smalltarget', cat: 'aff', name: 'チェックボックスが小さすぎる',
+    where: 'ログイン画面の「自動ログイン情報を保存する」（文字を押しても反応しない）',
+    who: '指が太い人、手がふるえる人、手袋をしている人',
+    why: '指先は約1cm。小さすぎると押せない。文字を押しても反応しないので、さらに押しにくい。' },
+  { id: 'hamburger',   cat: 'sig', name: 'メニューのマークが「◎」',
+    where: 'ヘッダー（本物は左上の「≡」）',
+    who: 'だれでも（メニューがあると気づかない）',
+    why: '「≡」は多くのアプリで「メニュー」を表す手がかり（シグニファイア）。見慣れないマークだと気づけない。' },
+  { id: 'arrowmark',   cat: 'sig', name: '日付を送るボタンが「◇○●◆」',
+    where: 'ポータルトップの日付の下のボタン（本物は「‹ ›」の矢印）',
+    who: 'だれでも（前の日・次の日のどちらに動くかわからない）',
+    why: '矢印の向きが「どっちに進むか」を教える手がかり。記号だけでは押してみないとわからない。' },
+  { id: 'modalorder',  cat: 'sig', name: '「保存」より「キャンセル」が目立つ',
+    where: '「マイスケジュールを追加する」→ 入力画面のボタン（操作すると出る）',
+    who: 'だれでも（保存したつもりで消してしまう）',
+    why: '目立つボタン＝ふつう押すボタン、という約束が逆。目立つ青い「キャンセル」を押すと入力が消える。' },
+  // ↓ アクセシビリティ（授業では扱わない。机間指導で話す話題）
+  { id: 'smallx',      cat: 'acc', name: 'お知らせを閉じる「×」が小さくてうすい',
+    where: 'ログイン直後にポータルトップで出るお知らせ（右上の×。「閉じる」ボタンもない）',
+    who: '目が見えにくい人、お年寄り、指が太い人、手がふるえる人',
+    why: '×が見つからない・押せないと、お知らせを閉じられず先に進めない。大きな×と「閉じる」ボタンを両方つける。' },
+  { id: 'langjp',      cat: 'acc', name: '言語の切り替えが日本語でしか書かれていない',
+    where: 'ログイン画面の右上「言語」（選択肢も「英語」「中国語」…と日本語）',
+    who: '日本語が読めない留学生・外国の人',
+    why: '言語を切り替えたい人ほど日本語が読めない。「🌐 Language」や「English」「中文」のように、その言語で書く。' },
+];
+
+/* ---------- 状態 ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('wpdummy_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('wpdummy_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let flags = store.get('flags', null) || Object.fromEntries(FLAWS.map(f => [f.id, true]));
+(function applyQuery() {
+  const p = new URLSearchParams(location.search);
+  const bad = p.get('bad');
+  if (bad === 'all') FLAWS.forEach(f => flags[f.id] = true);
+  else if (bad === 'none') flags = {};
+  else if (bad) bad.split(',').forEach(id => flags[id.trim()] = true);
+})();
+const on = id => !!flags[id];
+function applyFlags() {
+  FLAWS.forEach(f => document.body.classList.toggle('f-' + f.id, on(f.id)));
+  store.set('flags', flags);
+}
+
+const TODAY = new Date();
+let curDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+let calOpen = false, calMonth = null;
+let sectOpen = { imp: true, due: true };
+let drawerOpen = false;
+let noticeTab = 'unread';
+let searchOpen = false, searchWord = '';
+let schedules = store.get('schedules', []);
+let readSet = new Set(store.get('read', []));
+let loginError = '';
+
+const NOTICES = [
+  { id: 1,  t: '外部団体奨学金制度のご案内⑰', imp: false, isNew: true, from: '学生支援課' },
+  { id: 2,  t: '【発表者募集！】(1/14) ジェンダーフォーラム2027', imp: false, isNew: true, from: 'ジェンダーフォーラム実行委員会' },
+  { id: 3,  t: '2026年度冬期休業期間前後の窓口開室・閉室について', imp: false, isNew: true, from: '総務課' },
+  { id: 4,  t: '「コンプライアンス推進月間」の実施について', imp: false, isNew: true, from: '総務課' },
+  { id: 5,  t: '【重要・全員提出必須】修学支援制度に伴う在籍状況の確認', imp: true, isNew: true, from: '学生支援課' },
+  { id: 6,  t: '重要【1/8(金)締切】あなたは進路報告の手続きが済んでいません', imp: true, isNew: true, from: 'キャリア支援課' },
+  { id: 7,  t: '教職・諸資格課程判定対象者の確認について', imp: true, isNew: true, from: '資格課程サポートセンター' },
+  { id: 8,  t: '【学生のみなさんへ】後期授業アンケートへのご協力のお願い', imp: false, isNew: true, from: '教務課' },
+  { id: 9,  t: '2026年12月のキッチンカー出店について', imp: false, isNew: true, from: '学生生活課' },
+  { id: 10, t: '(12/17)「Open Lounge」開催のお知らせ', imp: false, isNew: true, from: '国際交流センター' },
+  { id: 11, t: '大学生の起業やスタートアップに対する意識調査へのご協力', imp: false, isNew: false, from: 'キャリア支援課' },
+  { id: 12, t: '令和８年11月20日からの大雪の被害に遭われた学生のみなさんへ', imp: false, isNew: false, from: '学生支援課' },
+  { id: 13, t: '資格課程サポートセンターの開室案内：2026年12月', imp: false, isNew: false, from: '資格課程サポートセンター' },
+  { id: 14, t: '公認心理師取得プログラム説明会について', imp: false, isNew: false, from: '心理教育相談室' },
+  { id: 15, t: '【大切なお知らせ】文部科学省「全国学生調査」へのご協力のお願い', imp: false, isNew: false, from: '教務課' },
+];
+const COURSES = [
+  { day: '火曜日', per: '2限', name: '臨床心理学演習', code: '3802', isNew: true, mat: true },
+  { day: '水曜日', per: '5限', name: '教職実践演習(中高)', code: '8539' },
+  { day: '実習', name: '卒業論文 [末木]', code: '3902' },
+  { day: '実習', name: '教育実習事前・事後指導(中高) [情報]', code: '8566' },
+  { day: '実習', name: '教育実習2 [情報]', code: '8567' },
+];
+const MENU = [
+  ['top', 'ポータルトップ(スマートフォン)', true],
+  ['stub/出席登録', '出席登録(スマートフォンのみ)'],
+  ['stub/学生時間割表', '学生時間割表'],
+  ['stub/シラバス照会', 'シラバス照会'],
+  ['notices', '掲示板'],
+  ['stub/アンケート回答', 'アンケート回答'],
+  ['stub/安否確認回答', '安否確認回答'],
+  ['stub/成績照会', '成績照会'],
+  ['stub/健康診断情報照会', '健康診断情報照会'],
+  ['stub/学籍情報照会', '学籍情報照会'],
+  ['stub/学籍情報変更申請', '学籍情報変更申請'],
+  ['stub/希望資格登録', '希望資格登録'],
+  ['stub/授業評価回答', '授業評価回答'],
+  ['stub/教室予約', '教室予約'],
+  ['stub/個人設定', '個人設定(スマートフォン)', true],
+  ['logout', 'ログアウト', true],
+];
+const FAVS = [
+  '＜和光ポータルマニュアル＞オンライン授業・履修登録マニュアル', '和光大学Gmail', '図書・情報館MYライブラリー',
+  '学生相談センター', '大学HP-在学生の方へ', '資格課程サポートセンター利用予約', 'スクールバス時刻表',
+  '学生生活は危険がいっぱい', 'キャリア支援課　個別相談の予約'
+];
+
+/* ---------- ユーティリティ ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}(${WD[d.getDay()]})`;
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+}
+let route = location.hash || '#/login';
+let loggedIn = false;
+const go = h => {
+  route = h;
+  try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
+  render();
+};
+const isLoggedIn = () => loggedIn || sessionStorageGet('login') === '1';
+function sessionStorageGet(k) { try { return sessionStorage.getItem('wpdummy_' + k); } catch (e) { return window['_ss_' + k]; } }
+function sessionStorageSet(k, v) { try { v === null ? sessionStorage.removeItem('wpdummy_' + k) : sessionStorage.setItem('wpdummy_' + k, v); } catch (e) { window['_ss_' + k] = v; } }
+
+const ICON = {
+  first: '<svg viewBox="0 0 24 24"><path d="M7 5v14M18 5l-8 7 8 7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  prev:  '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  next:  '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  last:  '<svg viewBox="0 0 24 24"><path d="M17 5v14M6 5l8 7-8 7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cal:   '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="1" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16M8 4v4M16 4v4M8 13h2M12 13h2M16 13h1M8 16h2M12 16h2" stroke="#fff" stroke-width="2"/></svg>',
+  board: '<svg viewBox="0 0 64 64"><path d="M32 4L10 18h44z" fill="none" stroke="#222" stroke-width="3"/><rect x="5" y="18" width="54" height="40" rx="4" fill="#fff" stroke="#222" stroke-width="4"/><path d="M13 28h24M13 36h24M13 44h24" stroke="#222" stroke-width="3"/><rect x="40" y="34" width="12" height="12" fill="#222"/></svg>',
+  table: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" fill="#222"/><path d="M4 22h56M4 40h56M22 4v56M41 4v56" stroke="#fff" stroke-width="3"/><text x="9" y="36" font-size="11" fill="#fff" font-weight="bold">1</text><text x="9" y="54" font-size="11" fill="#fff" font-weight="bold">2</text><circle cx="50" cy="50" r="12" fill="#fff"/><path d="M50 43v8h6" fill="none" stroke="#222" stroke-width="3"/></svg>',
+  class: '<svg viewBox="0 0 64 64"><circle cx="20" cy="22" r="6" fill="#222"/><circle cx="32" cy="18" r="6" fill="#222"/><circle cx="44" cy="22" r="6" fill="#222"/><path d="M12 40c0-8 4-12 8-12s8 4 8 12zM24 36c0-8 4-12 8-12s8 4 8 12zM36 40c0-8 4-12 8-12s8 4 8 12z" fill="#222"/><rect x="8" y="40" width="48" height="6" fill="#222"/><path d="M14 46v10M50 46v10" stroke="#222" stroke-width="4"/></svg>',
+  pen:   '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="4" y="4" width="14" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 15l9-9 2 2-9 9h-2z" fill="#fff"/></svg>',
+  ext:   '<svg class="ext" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-10 10M18 14v6H4V6h6" fill="none" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+};
+const CHEV = '<span class="chev"></span>';
+
+/* ---------- 画面 ---------- */
+function viewLogin() {
+  return `
+  <div class="login">
+    <div class="logo-wako">
+      <span class="small">和光ポータル</span>
+      <span class="bar">WAKO PORTAL</span>
+      <span class="dummy">-ダミーサイト-</span>
+    </div>
+    ${langSelect()}
+    <div class="logo-up">UNIVERSAL PASSPORT<span class="rx">RX</span><span class="sub">GAKUEN SERIES（ダミー）</span></div>
+    <div class="login-box" id="loginForm">
+      <input type="text" id="uid" placeholder="User ID" autocomplete="off">
+      <input type="password" id="upw" placeholder="Password" autocomplete="new-password">
+      <button type="button" class="btn-login" data-act="login">LOGIN</button>
+      ${loginError && !on('errorhidden') ? `<div class="login-error">⚠ ${esc(loginError)}</div>` : ''}
+      <label class="auto-login"><input type="checkbox"> 自動ログイン情報を保存する。</label>
+    </div>
+    <div class="dummy-note">※授業用のダミーサイトです。何を入力してもログインできます。<br>本物のID・パスワードは入力しないでください。</div>
+    <a class="pc-link" href="#/stub/PC版" data-go="#/stub/PC版">ＰＣはこちら</a>
+    <div class="notice-box">
+      <h2>和光ポータルの注意点について</h2>
+      <div class="label">以下の操作はエラーになります</div>
+      <ul>
+        <li>複数タブ・複数ウィンドウ・複数ブラウザでの利用</li>
+        <li>ブラウザの[戻る][⇦]ボタンの利用<br><span style="color:#2a5db0">※</span>エラーになった場合はブラウザの[更新]ボタンを試してください</li>
+      </ul>
+      <div class="label">操作の注意点</div>
+      <ul>
+        <li><span class="red">90</span>分間[確定]または[ページ切替]などの操作がない場合、自動ログアウトします。<br>文字入力は操作とみなされないため、自動ログアウトの対象になります。</li>
+        <li>課題提出などで長文を入力する場合、Wordなどで下書きしてから和光ポータル画面にコピペしてください。</li>
+      </ul>
+      <h2>ポータル利用不可の時間について</h2>
+      <ul><li>学籍および授業情報等更新のため、<span class="red">毎日深夜2:00〜早朝5:00</span> は和光ポータルをご利用できません。</li></ul>
+      <h2>臨時システムメンテナンスのお知らせ</h2>
+      <div class="maint">停止日時　2027年1月15日(金)終日</div>
+      <div class="indent">ご不便をおかけしますが、ご理解ご協力のほどよろしくお願い申し上げます。</div>
+      <h2 style="margin-top:22px">動作環境について</h2>
+      <ul><li>和光ポータルは以下の環境でご利用ください。PCサイト版をスマホ、スマホ版をPCで使用することは動作保証対象外です。</li></ul>
+      <table class="env-table">
+        <thead><tr><th colspan="2">ＰＣ</th><th colspan="2">スマートフォン</th></tr>
+        <tr class="sub"><th>ＯＳ</th><th>ブラウザ</th><th>ＯＳ</th><th>ブラウザ</th></tr></thead>
+        <tbody><tr>
+          <td>Windows 10, 11<br>macOS 10.14.x, 10.15.x, 11.x, 12.x</td>
+          <td>Google Chrome<br>Microsoft Edge<br>Safari<br>Mozilla Firefox</td>
+          <td>iOS 12,13,14,15,16,17<br>Android 8.0,8.1,9,10,11,12,13,14</td>
+          <td>Google Chrome<br>Safari<br><br>※最新Ver.推奨<br><span class="red">※「アプリ内ブラウザ」は動作保証対象外です</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+    ${loginError && on('errorhidden') ? `<div style="color:#e88;font-size:10px;text-align:right;margin-top:30px">${esc(loginError)}</div>` : ''}
+  </div>`;
+}
+
+function langSelect() {
+  const opts = on('langjp')
+    ? [['ja', '日本語'], ['en', '英語'], ['zh', '中国語'], ['ko', '韓国語']]
+    : [['ja', '日本語'], ['en', 'English'], ['zh', '中文'], ['ko', '한국어']];
+  return `<div class="lang-row">${on('langjp') ? '言語' : '🌐 Language / 言語'}
+    <select id="lang">${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>`;
+}
+
+function header(title, opts = {}) {
+  return `
+  <div class="app-header">
+    <button class="hamburger" data-act="drawer" aria-label="メニュー"><span></span><span></span><span></span></button>
+    和光ポータル - WAKO Portal（ダミー）
+    ${opts.help ? '<button class="help-btn" data-act="help">?</button>' : ''}
+  </div>
+  <div class="page-title">${esc(title)}</div>`;
+}
+
+function viewTop() {
+  const evs = schedules.filter(s => s.date === ymd(curDate));
+  const allDay = evs.filter(e => !e.time), timed = evs.filter(e => e.time).sort((a, b) => a.time.localeCompare(b.time));
+  const evHtml = list => list.length ? list.map(e => `<div class="ev"><span>${e.time ? esc(e.time) + '　' : ''}${esc(e.title)}</span><button data-act="delev" data-id="${e.id}">削除</button></div>`).join('') : '予定はありません。';
+  const unread = NOTICES.filter(n => !readSet.has(n.id)).length;
+  const pop = sessionStorageGet('popclosed') === '1' ? '' : `
+    <div class="pop-bg" data-act="popbg">
+      <div class="pop">
+        <button class="close-x" data-act="closepop" aria-label="閉じる">×</button>
+        <h4>後期授業アンケートのお願い</h4>
+        <p>後期授業アンケートの回答期間です。<br>1月8日（金）までに回答してください。</p>
+        <button class="pop-go" data-act="popgo">アンケートに回答する</button>
+        <button class="pop-close-text" data-act="closepop">閉じる</button>
+      </div>
+    </div>`;
+  return header('ポータルトップ') + pop + `
+  <div class="content" style="position:relative">
+    <div class="date-head">${fmtDate(curDate)}</div>
+    <div class="date-nav">
+      <button class="circle-btn" data-act="d" data-v="-7">${ICON.first}</button>
+      <button class="circle-btn" data-act="d" data-v="-1">${ICON.prev}</button>
+      <button class="today-btn" data-act="today">今日</button>
+      <button class="circle-btn" data-act="d" data-v="1">${ICON.next}</button>
+      <button class="circle-btn" data-act="d" data-v="7">${ICON.last}</button>
+      <button class="circle-btn cal-btn" data-act="cal">${ICON.cal}</button>
+    </div>
+    ${calOpen ? viewCalendar() : ''}
+    <div class="sect">
+      <div class="sect-row sect-head" data-act="sect" data-v="imp"><span class="minus ${sectOpen.imp ? '' : 'plus'}"></span>重要</div>
+      ${sectOpen.imp ? `<div class="sect-row" data-go="#/notices?tab=important">掲示11件／アンケート1件${CHEV}</div>` : ''}
+      <div class="sect-row sect-head" data-act="sect" data-v="due"><span class="minus ${sectOpen.due ? '' : 'plus'}"></span>期限あり</div>
+      ${sectOpen.due ? `<div class="sect-row" data-go="#/stub/アンケート回答">アンケート1件${CHEV}</div>` : ''}
+    </div>
+    <div class="icon-row">
+      <button class="icon-item" data-go="#/notices">${ICON.board}<span class="badge">${unread + 39}</span>掲示</button>
+      <button class="icon-item" data-go="#/notices?tab=change">${ICON.table}時間割変更</button>
+      <button class="icon-item" data-go="#/courses">${ICON.class}<span class="badge dot"></span><span style="font-size:12px">ｸﾗｽﾌﾟﾛﾌｧｲﾙ</span></button>
+    </div>
+    <button class="wide-btn" data-act="addsch"><span class="pen">${ICON.pen}</span><span class="t">マイスケジュールを追加する</span></button>
+    <div class="card"><div class="card-h" data-act="fake">終日</div><div class="card-b">${evHtml(allDay)}</div></div>
+    <div class="card"><div class="card-h" data-act="fake">時間別</div><div class="card-b">${evHtml(timed)}</div></div>
+    <div class="fav">
+      <div class="fav-h" data-act="fake">お気に入りリンク集</div>
+      ${FAVS.map(f => `<a href="#/stub/${encodeURIComponent(f)}" data-go="#/stub/${encodeURIComponent(f)}">${ICON.ext}<span class="t">${esc(f)}</span>${CHEV}</a>`).join('')}
+    </div>
+  </div>`;
+}
+
+function viewCalendar() {
+  const m = calMonth || new Date(curDate.getFullYear(), curDate.getMonth(), 1);
+  const first = new Date(m.getFullYear(), m.getMonth(), 1).getDay();
+  const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+  let cells = [], html = '';
+  for (let i = 0; i < first; i++) cells.push('');
+  for (let d = 1; d <= days; d++) cells.push(d);
+  while (cells.length % 7) cells.push('');
+  for (let i = 0; i < cells.length; i += 7) {
+    html += '<tr>' + cells.slice(i, i + 7).map(d => {
+      if (!d) return '<td></td>';
+      const sel = curDate.getFullYear() === m.getFullYear() && curDate.getMonth() === m.getMonth() && curDate.getDate() === d;
+      return `<td class="${sel ? 'sel' : ''}" data-act="pick" data-v="${d}">${d}</td>`;
+    }).join('') + '</tr>';
+  }
+  return `<div class="calendar">
+    <div class="cal-top">
+      <button class="circle-btn" data-act="calm" data-v="-1">${ICON.prev}</button>
+      <span>${m.getFullYear()} ${m.getMonth() + 1}月</span>
+      <button class="circle-btn" data-act="calm" data-v="1">${ICON.next}</button>
+    </div>
+    <table><tr>${WD.map(w => `<th>${w}</th>`).join('')}</tr>${html}</table>
+  </div>`;
+}
+
+function viewNotices() {
+  const TABS = [['all', 'すべて表示'], ['change', '時間割変更'], ['unread', '未読'], ['important', '重要'], ['flag', 'フラグつき']];
+  let list = NOTICES;
+  if (noticeTab === 'unread') list = list.filter(n => !readSet.has(n.id));
+  if (noticeTab === 'important') list = list.filter(n => n.imp);
+  if (noticeTab === 'change' || noticeTab === 'flag') list = [];
+  if (searchWord) list = list.filter(n => n.t.includes(searchWord));
+  return header('掲示一覧', { help: true }) + `
+  <div class="content">
+    <div class="search-bar" data-act="search"><span>検索する</span><span class="plus-c"></span></div>
+    ${searchOpen ? `<div class="search-panel"><input id="sw" placeholder="キーワードを入力" value="${esc(searchWord)}"><button class="back-btn" style="height:40px;margin-top:8px" data-act="dosearch">検索</button></div>` : ''}
+    <div class="tabs">${TABS.map(([k, l]) => `<button class="${noticeTab === k ? 'active' : ''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="notice-list">
+      ${list.length ? list.slice(0, 15).map(n => `
+        <div class="notice-item ${n.imp ? 'important' : ''} ${readSet.has(n.id) ? 'read' : ''}" data-go="#/notice/${n.id}">
+          ${n.imp ? '<span class="imp">!</span>' : '<span class="sp"></span>'}
+          <span class="t">${esc(n.t)}</span>${CHEV}
+          ${n.isNew && !readSet.has(n.id) ? '<span class="new">NEW</span>' : ''}
+        </div>`).join('') : '<div class="empty">該当する掲示はありません。</div>'}
+    </div>
+    <button class="wide-btn" data-act="tab" data-v="all"><span class="pen" style="background:#ccc">≡</span><span class="t">すべて表示する</span></button>
+  </div>`;
+}
+
+function viewNotice(id) {
+  const n = NOTICES.find(x => x.id === +id);
+  if (!n) return viewStub('掲示');
+  readSet.add(n.id); store.set('read', [...readSet]);
+  return header('掲示詳細') + `
+  <div class="content"><div class="detail">
+    <h3>${n.imp ? '<span style="color:#c0392b">【重要】</span>' : ''}${esc(n.t)}</h3>
+    <div class="meta">発信元：${esc(n.from)}　／　掲示日：${fmtDate(TODAY)}</div>
+    <p>この掲示はダミーです。実際の和光ポータルの掲示内容とは関係ありません。</p>
+    <p>授業では「どこを見れば重要だと分かったか」「どこが押せると思ったか」に注目してみましょう。</p>
+    <button class="back-btn" data-go="#/notices">掲示一覧へ戻る</button>
+  </div></div>`;
+}
+
+function viewCourses() {
+  const groups = {};
+  COURSES.forEach(c => (groups[c.day] = groups[c.day] || []).push(c));
+  return header('授業・講座選択') + `
+  <div class="content">
+    <div class="term"><button class="circle-btn" data-act="none">${ICON.prev}</button>2026年度 後期</div>
+    ${Object.entries(groups).map(([day, cs]) => `
+      <div class="day-card"><div class="h">${esc(day)}</div>
+      ${cs.map(c => `<div class="course" data-go="#/stub/${encodeURIComponent(c.name)}">
+        <div class="info">
+          ${c.per ? `<div class="per">${c.per}</div>` : ''}
+          <div class="name">${esc(c.name)}<span class="code">${c.code}</span> ${c.isNew ? '<span class="newtag">NEW!!</span>' : ''}</div>
+          ${c.mat ? '<span class="mat">資料</span>' : ''}
+        </div>${CHEV}</div>`).join('')}
+      </div>`).join('')}
+  </div>`;
+}
+
+function viewStub(name) {
+  return header(name) + `
+  <div class="content"><div class="detail">
+    <p style="margin-top:20px">「${esc(name)}」の画面はダミーサイトでは用意していません。</p>
+    <button class="back-btn" data-go="#/top">ポータルトップへ戻る</button>
+  </div></div>`;
+}
+
+function viewDrawer() {
+  let items = MENU.slice();
+  if (on('logout')) {
+    const lo = items.pop();
+    items.unshift([lo[0], lo[1], false]);
+    items = items.map(i => [i[0], i[1], false]);
+  }
+  return `
+  <div class="drawer-bg" style="display:${drawerOpen ? 'block' : 'none'}" data-act="closedrawer"></div>
+  <nav class="drawer ${drawerOpen ? 'open' : ''}" style="${on('hamburger') ? 'left:auto;right:0;transform:translateX(' + (drawerOpen ? '0' : '110%') + ')' : ''}">
+    ${items.map(([h, l, g]) => `<a class="${g ? 'gray' : ''}" data-go="#/${h}">${esc(l)}${CHEV}</a>`).join('')}
+  </nav>`;
+}
+
+function viewTeacher() {
+  const cats = { ud: 'UD', aff: 'アフォーダンス', sig: 'シグニファイア', acc: 'アクセシビリティ（机間で話す）' };
+  return `
+  <div class="teacher" id="teacherPanel">
+    <h2>先生用パネル（わざと悪くする箇所）</h2>
+    <div>チェックを入れた箇所だけ、使いにくく変わります。設定はこのブラウザに保存されます。<br>
+    URLに <code>?bad=all</code> を付けて開くと全部ON、<code>?bad=none</code> で全部OFFになります。</div>
+    <div class="row-btns">
+      <button data-act="allon">全部ON</button>
+      <button data-act="alloff">全部OFF</button>
+      <button data-act="ans">答え（解説）を表示／非表示</button>
+      <button data-go="#/login">ログイン画面へ</button>
+      <button data-act="intop">ポータルトップへ</button>
+      <button data-act="repop">お知らせをもう一度出す</button>
+    </div>
+    ${FLAWS.map((f, i) => `
+      <div class="flaw">
+        <label><input type="checkbox" data-flaw="${f.id}" ${on(f.id) ? 'checked' : ''}>
+          <span><span class="cat cat-${f.cat}">${cats[f.cat]}</span>${i + 1}. ${esc(f.name)}</span></label>
+        <div class="where ans">場所：${esc(f.where)}</div>
+        <div class="where ans">だれが困る？：${esc(f.who)}</div>
+        <div class="why ans">${esc(f.why)}</div>
+      </div>`).join('')}
+    <div style="font-size:12px;color:#666;margin-top:14px">ショートカット：どの画面でも Shift + T でこのパネルを開けます。</div>
+  </div>`;
+}
+
+/* ---------- スケジュール追加モーダル ---------- */
+function openScheduleModal() {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  const save = '<button class="btn-primary" data-m="save">保存</button>';
+  const cancel = '<button class="btn-sub" data-m="cancel">キャンセル</button>';
+  const saveBad = '<button class="btn-sub" data-m="save">保存</button>';
+  const cancelBad = '<button class="btn-primary" data-m="cancel">キャンセル</button>';
+  bg.innerHTML = `<div class="modal">
+    <div class="mh">マイスケジュールを追加する</div>
+    <div class="mb">
+      <label>日付</label><input type="date" id="m-date" value="${ymd(curDate)}">
+      <label>件名</label><input id="m-title" placeholder="例：ゼミ発表">
+      <label>時刻（空欄なら終日）</label><input type="time" id="m-time">
+    </div>
+    <div class="mf">${on('modalorder') ? saveBad + cancelBad : cancel + save}</div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => {
+    const m = e.target.dataset.m;
+    if (e.target === bg || m === 'cancel') { bg.remove(); if (m === 'cancel') toast('入力を取り消しました'); }
+    if (m === 'save') {
+      const title = $('#m-title').value.trim();
+      if (!title) { $('#m-title').style.borderColor = '#c0392b'; $('#m-title').placeholder = '件名を入力してください'; return; }
+      const date = $('#m-date').value || ymd(curDate);
+      schedules.push({ id: Date.now(), date, title, time: $('#m-time').value });
+      store.set('schedules', schedules);
+      const [y, mo, d] = date.split('-').map(Number); curDate = new Date(y, mo - 1, d);
+      bg.remove(); toast('保存しました'); render();
+    }
+  });
+}
+
+/* ---------- ルーティング ---------- */
+function parseHash() {
+  const h = route.replace(/^#\/?/, '') || 'login';
+  const [path, q] = h.split('?');
+  return { path, params: new URLSearchParams(q || '') };
+}
+function render() {
+  applyFlags();
+  const { path, params } = parseHash();
+  const app = $('#app');
+  if (path === 'teacher') { app.innerHTML = viewTeacher(); window.scrollTo(0, 0); return; }
+  if (path === 'logout') { loggedIn = false; sessionStorageSet('login', null); drawerOpen = false; go('#/login'); return; }
+  if (path !== 'login' && !isLoggedIn()) { go('#/login'); return; }
+  if (path === 'login' && isLoggedIn()) { go('#/top'); return; }
+  let html;
+  if (path === 'login') html = viewLogin();
+  else if (path === 'top') html = viewTop();
+  else if (path === 'notices') { if (params.get('tab')) noticeTab = params.get('tab'); html = viewNotices(); }
+  else if (path.startsWith('notice/')) html = viewNotice(path.split('/')[1]);
+  else if (path === 'courses') html = viewCourses();
+  else if (path.startsWith('stub/')) html = viewStub(decodeURIComponent(path.slice(5)));
+  else html = viewStub('ページが見つかりません');
+  app.innerHTML = html + (path === 'login' ? '' : viewDrawer());
+}
+
+/* ---------- イベント ---------- */
+function doLogin() {
+  const id = $('#uid').value, pw = $('#upw').value;   // 値は空かどうかの確認にだけ使い、どこにも送らず保存もしない
+  if (!id || !pw) { loginError = 'User ID と Password を入力してください。'; render(); return; }
+  loginError = '';
+  loggedIn = true;
+  sessionStorageSet('login', '1');
+  go('#/top');
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'lang' && e.target.value !== 'ja') {
+    toast({ en: 'This is a dummy site. The language does not change.', zh: '这是练习用网站，语言不会切换。', ko: '연습용 사이트라서 언어가 바뀌지 않습니다.' }[e.target.value]);
+    e.target.value = 'ja';
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'uid' || e.target.id === 'upw')) { e.preventDefault(); doLogin(); }
+});
+
+document.addEventListener('click', e => {
+  const flawBox = e.target.closest('[data-flaw]');
+  if (flawBox) { flags[flawBox.dataset.flaw] = flawBox.checked; applyFlags(); return; }
+
+  const g = e.target.closest('[data-go]');
+  const a = e.target.closest('[data-act]');
+  if (g && (!a || g.contains(a) === false || g === a)) {
+    e.preventDefault(); drawerOpen = false;
+    const target = g.dataset.go;
+    if (target === '#/logout' && !on('logout')) {
+      if (!confirmLogout()) return;
+    }
+    go(target);
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!a) return;
+  const v = a.dataset.v;
+  switch (a.dataset.act) {
+    case 'drawer': drawerOpen = !drawerOpen; render(); break;
+    case 'closedrawer': drawerOpen = false; render(); break;
+    case 'd': {
+      let n = +v; if (on('navreverse')) n = -n;
+      curDate.setDate(curDate.getDate() + n); calOpen = false; render(); break;
+    }
+    case 'today': curDate = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()); calOpen = false; render(); break;
+    case 'cal': calOpen = !calOpen; calMonth = new Date(curDate.getFullYear(), curDate.getMonth(), 1); render(); break;
+    case 'calm': calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + (+v), 1); render(); break;
+    case 'pick': curDate = new Date(calMonth.getFullYear(), calMonth.getMonth(), +v); calOpen = false; render(); break;
+    case 'sect': sectOpen[v] = !sectOpen[v]; render(); break;
+    case 'addsch': openScheduleModal(); break;
+    case 'delev': schedules = schedules.filter(s => s.id !== +a.dataset.id); store.set('schedules', schedules); render(); break;
+    case 'fake': break; // 押しても何も起きない（見出し）
+    case 'tab': noticeTab = v; go('#/notices'); break;
+    case 'search': searchOpen = !searchOpen; render(); break;
+    case 'dosearch': searchWord = ($('#sw').value || '').trim(); render(); break;
+    case 'help': toast('ヘルプはダミーサイトでは用意していません'); break;
+    case 'allon': FLAWS.forEach(f => flags[f.id] = true); render(); break;
+    case 'alloff': flags = {}; render(); break;
+    case 'ans': $('#teacherPanel').classList.toggle('show-ans'); break;
+    case 'intop': loggedIn = true; sessionStorageSet('login', '1'); go('#/top'); break;
+    case 'login': doLogin(); break;
+    case 'closepop': sessionStorageSet('popclosed', '1'); render(); break;
+    case 'popbg': if (e.target === a && !on('smallx')) { sessionStorageSet('popclosed', '1'); render(); } break;
+    case 'popgo': sessionStorageSet('popclosed', '1'); go('#/stub/アンケート回答'); break;
+    case 'repop': sessionStorageSet('popclosed', null); loggedIn = true; sessionStorageSet('login', '1'); go('#/top'); break;
+  }
+});
+
+function confirmLogout() {
+  // 通常版：ログアウト前に確認する（悪い版は確認なしで即ログアウト）
+  return window.confirm('ログアウトしますか？');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.shiftKey && (e.key === 'T' || e.key === 't') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+    go(parseHash().path === 'teacher' ? '#/top' : '#/teacher');
+  }
+});
+
+window.addEventListener('hashchange', () => { route = location.hash || '#/login'; render(); });
+render();
+</script>
+</body>
+</html>
