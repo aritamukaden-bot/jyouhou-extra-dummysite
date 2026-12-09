@@ -291,6 +291,21 @@
   body.f-arrowmark .date-nav .circle-btn[data-v="1"]::after  { content: "●"; }
   body.f-arrowmark .date-nav .circle-btn[data-v="7"]::after  { content: "◆"; }
 
+  /* [UD-4] アイコンが文字だけ ／ 入力画面の選択肢 ／ 確認ダイアログ */
+  body.f-texticon .icon-item svg { display: none; }
+  body.f-texticon .icon-item { height: 64px; border: 1.5px solid #999; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1.3; padding: 0 4px; }
+  body.f-texticon .icon-item .badge { top: -12px; right: -10px; }
+  .opts { border: 1px solid #ccc; border-radius: 4px; padding: 6px 10px; }
+  .opts label { display: flex !important; align-items: center; gap: 8px; font-weight: normal !important; margin: 2px 0 !important; }
+  .opts input { width: 18px !important; height: 18px !important; }
+  .opts-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opts-grid label { border: 1.5px solid #999; border-radius: 6px; padding: 6px 12px; margin: 0 !important; }
+  .opts-many { font-size: 12px; }
+  .opts-many label { margin: 0 !important; }
+  .opts-many input { width: 13px !important; height: 13px !important; }
+  .dlg .mb { font-size: 16px; display: flex; gap: 10px; align-items: center; }
+  .dlg .warn { flex: 0 0 auto; width: 30px; height: 30px; background: #f2c14e; clip-path: polygon(50% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; font-weight: bold; font-size: 15px; }
+
   /* [ACC-1] 閉じる「×」が小さくてうすい（「閉じる」ボタンもない） */
   body.f-smallx .close-x { width: 14px; height: 14px; font-size: 11px; line-height: 14px; background: none; color: #c8c8c8; font-weight: normal; top: 5px; right: 5px; }
   body.f-smallx .pop-close-text { display: none; }
@@ -340,6 +355,18 @@ const FLAWS = [
     where: 'ポータルトップの日付の下のボタン（本物は「‹ ›」の矢印）',
     who: 'だれでも（前の日・次の日のどちらに動くかわからない）',
     why: '矢印の向きが「どっちに進むか」を教える手がかり。記号だけでは押してみないとわからない。' },
+  { id: 'texticon',    cat: 'ud',  name: 'アイコンが文字だけ（絵がない）',
+    where: 'ポータルトップの「掲示」「時間割変更」「クラスプロファイル」',
+    who: '日本語が読めない人、小さな子ども、急いでいる人',
+    why: '絵（ピクトグラム）があれば一目でわかるが、文字だけだと読まないとわからない。言葉に頼らずに伝える工夫がない。' },
+  { id: 'manyopts',    cat: 'sig', name: '選択肢が多すぎて整理されていない',
+    where: '「マイスケジュールを追加する」→ 入力画面の「種類」',
+    who: 'だれでも（選ぶのに時間がかかり、まちがえやすい）',
+    why: '一度に見せる選択肢は4つ前後がよい（人が短い時間に覚えられるのは4つくらい）。12個並べず、「種類」と「重要度」に分けて整理する。（教科書 図5）' },
+  { id: 'doubleneg',   cat: 'sig', name: '「キャンセルしますか？」に「OK」「キャンセル」',
+    where: '入力画面で「キャンセル」を押したときの確認',
+    who: 'だれでも（入力を消してしまう／消せない）',
+    why: '「キャンセル」ボタンが「キャンセルする」なのか「キャンセルをやめる」なのかわからない（二重否定）。「取り消す／入力にもどる」のように、押すと何が起きるかを書く。（教科書 例題5）' },
   { id: 'modalorder',  cat: 'sig', name: '「保存」より「キャンセル」が目立つ',
     where: '「マイスケジュールを追加する」→ 入力画面のボタン（操作すると出る）',
     who: 'だれでも（保存したつもりで消してしまう）',
@@ -720,25 +747,32 @@ function viewTeacher() {
 }
 
 /* ---------- スケジュール追加モーダル ---------- */
+const KINDS = ['授業', '課題', 'バイト', 'その他'], LEVELS = ['普通', '重要', '急ぎ'];
 function openScheduleModal() {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   const save = '<button class="btn-primary" data-m="save">保存</button>';
   const cancel = '<button class="btn-sub" data-m="cancel">キャンセル</button>';
   const saveBad = '<button class="btn-sub" data-m="save">保存</button>';
   const cancelBad = '<button class="btn-primary" data-m="cancel">キャンセル</button>';
+  const kindHtml = on('manyopts')
+    ? `<label>種類</label><div class="opts opts-many">${KINDS.flatMap(k => LEVELS.map(l => `<label><input type="radio" name="kind" value="${k}・${l}">${k}・${l}</label>`)).join('')}</div>`
+    : `<label>種類</label><div class="opts opts-grid">${KINDS.map(k => `<label><input type="radio" name="kind" value="${k}">${k}</label>`).join('')}</div>
+       <label>重要度</label><div class="opts opts-grid">${LEVELS.map(l => `<label><input type="radio" name="level" value="${l}">${l}</label>`).join('')}</div>`;
   bg.innerHTML = `<div class="modal">
     <div class="mh">マイスケジュールを追加する</div>
     <div class="mb">
       <label>日付</label><input type="date" id="m-date" value="${ymd(curDate)}">
       <label>件名</label><input id="m-title" placeholder="例：ゼミ発表">
       <label>時刻（空欄なら終日）</label><input type="time" id="m-time">
+      ${kindHtml}
     </div>
     <div class="mf">${on('modalorder') ? saveBad + cancelBad : cancel + save}</div>
   </div>`;
   document.body.appendChild(bg);
   bg.addEventListener('click', e => {
     const m = e.target.dataset.m;
-    if (e.target === bg || m === 'cancel') { bg.remove(); if (m === 'cancel') toast('入力を取り消しました'); }
+    if (e.target === bg) { bg.remove(); return; }
+    if (m === 'cancel') { confirmCancel(() => { bg.remove(); toast('入力を取り消しました'); }); return; }
     if (m === 'save') {
       const title = $('#m-title').value.trim();
       if (!title) { $('#m-title').style.borderColor = '#c0392b'; $('#m-title').placeholder = '件名を入力してください'; return; }
@@ -751,6 +785,24 @@ function openScheduleModal() {
   });
 }
 
+/* キャンセルの確認（教科書 例題5）：悪い版は「キャンセルしますか？」に「OK／キャンセル」 */
+function confirmCancel(onYes) {
+  const bad = on('doubleneg');
+  const d = document.createElement('div'); d.className = 'modal-bg'; d.style.zIndex = 70;
+  d.innerHTML = `<div class="modal dlg">
+    <div class="mh">${bad ? 'キャンセルの確認' : '入力の取り消し'}</div>
+    <div class="mb"><span class="warn">!</span>${bad ? 'キャンセルしますか？' : '入力した内容を取り消しますか？'}</div>
+    <div class="mf">${bad
+      ? '<button class="btn-sub" data-c="yes">OK</button><button class="btn-sub" data-c="no">キャンセル</button>'
+      : '<button class="btn-sub" data-c="no">入力にもどる</button><button class="btn-primary" data-c="yes">取り消す</button>'}</div>
+  </div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => {
+    const c = e.target.dataset.c;
+    if (c === 'yes') { d.remove(); onYes(); }
+    if (c === 'no') d.remove();
+  });
+}
 /* ---------- ルーティング ---------- */
 function parseHash() {
   const h = route.replace(/^#\/?/, '') || 'login';
