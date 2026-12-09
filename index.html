@@ -220,7 +220,7 @@
   .teacher .flaw label { display: flex; gap: 8px; align-items: flex-start; font-weight: bold; cursor: pointer; }
   .teacher .flaw input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; }
   .teacher .cat { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 3px; color: #fff; margin-right: 4px; }
-  .cat-ud { background: #2e7d32; } .cat-aff { background: #1565c0; } .cat-sig { background: #8e24aa; } .cat-acc { background: #c0392b; }
+  .cat-ud { background: #2e7d32; } .cat-aff { background: #1565c0; } .cat-sig { background: #8e24aa; } .cat-acc { background: #c0392b; } .cat-fb { background: #00838f; }
   .teacher .where { color: #555; font-size: 12px; margin: 4px 0 0 28px; }
   .teacher .why { margin: 4px 0 0 28px; font-size: 13px; }
   .teacher .ans { display: none; }
@@ -306,6 +306,15 @@
   .dlg .mb { font-size: 16px; display: flex; gap: 10px; align-items: center; }
   .dlg .warn { flex: 0 0 auto; width: 30px; height: 30px; background: #f2c14e; clip-path: polygon(50% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; font-weight: bold; font-size: 15px; }
 
+ /* ロード表示（ページ切り替え） */
+  @keyframes ldspin { to { transform: rotate(360deg); } }
+  .ld-good { position: fixed; inset: 0; z-index: 95; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
+  .ld-good .ld-box { background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 22px 32px; text-align: center; font-weight: bold; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .ld-good .ld-spin { width: 46px; height: 46px; border: 6px solid #cfe0f0; border-top-color: #22577a; border-radius: 50%; animation: ldspin .8s linear infinite; margin: 0 auto 10px; }
+  /* 悪い版：ヘッダーと同じ暗い色の小さな輪っか。画面は操作できる */
+  .ld-bad { position: fixed; z-index: 95; top: 18px; right: max(14px, calc(50vw - 196px)); width: 16px; height: 16px; pointer-events: none; }
+  .ld-bad i { display: block; width: 16px; height: 16px; border: 2px solid #5e5e5e; border-top-color: #747474; border-radius: 50%; animation: ldspin 4s linear infinite; }
+
   /* [ACC-1] 閉じる「×」が小さくてうすい（「閉じる」ボタンもない） */
   body.f-smallx .close-x { width: 14px; height: 14px; font-size: 11px; line-height: 14px; background: none; color: #c8c8c8; font-weight: normal; top: 5px; right: 5px; }
   body.f-smallx .pop-close-text { display: none; }
@@ -380,6 +389,15 @@ const FLAWS = [
     where: 'ログイン画面の右上「言語」（選択肢も「英語」「中国語」…と日本語）',
     who: '日本語が読めない留学生・外国の人',
     why: '言語を切り替えたい人ほど日本語が読めない。「🌐 Language」や「English」「中文」のように、その言語で書く。' },
+  // ↓ フィードバック（待ち時間・反応）
+  { id: 'slowload',    cat: 'fb',  name: 'ページを切り替えるたびに1秒待たされる',
+    where: '掲示・時間割変更・授業・ログインなど、画面を切り替えるボタンすべて（日付送りやタブ切り替えは対象外）',
+    who: 'だれでも（急いでいる人、通信が遅い人ほど困る）',
+    why: '効率↓・満足度↓。1秒でも毎回待たされると手間が積み重なる。待つなら「いま読み込み中」と分かる表示が必要。（ニールセン #1 システム状態の視認性）' },
+  { id: 'loadmark',    cat: 'fb',  name: 'ロード表示が分かりにくい（暗い小さな輪っかだけ・操作もできてしまう）',
+    where: '「1秒待たされる」がONのとき、待っている間の画面右上（ヘッダーと同じ暗い色の小さな輪っか）',
+    who: 'だれでも（反応していないと思って何度も押す）',
+    why: '有効さ↓・満足度↓。目立たない表示だと固まったと思って押し直す。しかも押すたびに待ち時間が最初からやり直しになる。OFFだと、大きなぐるぐると「読み込み中…」を出し、待つ間は操作できなくなる。' },
 ];
 
 /* ---------- 状態 ---------- */
@@ -474,10 +492,37 @@ function toast(msg) {
 }
 let route = location.hash || '#/login';
 let loggedIn = false;
-const go = h => {
-  route = h;
-  try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
-  render();
+/* ページ切り替え。「slowload」がONのときは1秒待ってから切り替える */
+let loadTimer = null;
+const pathOf = h => String(h).replace(/^#\/?/, '').split('?')[0];
+function showLoading() {
+  hideLoading();
+  const d = document.createElement('div'); d.id = 'ld';
+  if (on('loadmark')) { d.className = 'ld-bad'; d.innerHTML = '<i></i>'; }
+  else { d.className = 'ld-good'; d.innerHTML = '<div class="ld-box"><div class="ld-spin"></div><div>読み込み中…</div></div>'; }
+  document.body.appendChild(d);
+}
+function hideLoading() { const d = $('#ld'); if (d) d.remove(); }
+const go = (h, instant) => {
+  const quick = instant || !on('slowload') || /^(login|teacher|logout)$/.test(pathOf(h)) || pathOf(h) === pathOf(route);
+  if (quick) {
+    clearTimeout(loadTimer); hideLoading();
+    route = h;
+    try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
+    render();
+    return;
+  }
+  drawerOpen = false;
+  const dr = document.querySelector('.drawer'); if (dr) dr.classList.remove('open');
+  const db = document.querySelector('.drawer-bg'); if (db) db.style.display = 'none';
+  showLoading();
+  clearTimeout(loadTimer);   // 押し直すと、待ち時間が最初からになる
+  loadTimer = setTimeout(() => {
+    hideLoading();
+    route = h;
+    try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
+    render(); window.scrollTo(0, 0);
+  }, 1000);
 };
 const isLoggedIn = () => loggedIn || sessionStorageGet('login') === '1';
 function sessionStorageGet(k) { try { return sessionStorage.getItem('wpdummy_' + k); } catch (e) { return window['_ss_' + k]; } }
@@ -721,7 +766,7 @@ function viewDrawer() {
 }
 
 function viewTeacher() {
-  const cats = { ud: 'UD', aff: 'アフォーダンス', sig: 'シグニファイア', acc: 'アクセシビリティ（机間で話す）' };
+  const cats = { ud: 'UD', aff: 'アフォーダンス', sig: 'シグニファイア', fb: 'フィードバック', acc: 'アクセシビリティ（机間で話す）' };
   return `
   <div class="teacher" id="teacherPanel">
     <h2>先生用パネル（わざと悪くする箇所）</h2>
@@ -815,9 +860,9 @@ function render() {
   const { path, params } = parseHash();
   const app = $('#app');
   if (path === 'teacher') { app.innerHTML = viewTeacher(); window.scrollTo(0, 0); return; }
-  if (path === 'logout') { loggedIn = false; sessionStorageSet('login', null); drawerOpen = false; go('#/login'); return; }
-  if (path !== 'login' && !isLoggedIn()) { go('#/login'); return; }
-  if (path === 'login' && isLoggedIn()) { go('#/top'); return; }
+  if (path === 'logout') { loggedIn = false; sessionStorageSet('login', null); drawerOpen = false; go('#/login', true); return; }
+  if (path !== 'login' && !isLoggedIn()) { go('#/login', true); return; }
+  if (path === 'login' && isLoggedIn()) { go('#/top', true); return; }
   let html;
   if (path === 'login') html = viewLogin();
   else if (path === 'top') html = viewTop();
@@ -888,12 +933,12 @@ document.addEventListener('click', e => {
     case 'allon': FLAWS.forEach(f => flags[f.id] = true); render(); break;
     case 'alloff': flags = {}; render(); break;
     case 'ans': $('#teacherPanel').classList.toggle('show-ans'); break;
-    case 'intop': loggedIn = true; sessionStorageSet('login', '1'); go('#/top'); break;
+    case 'intop': loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
     case 'login': doLogin(); break;
     case 'closepop': sessionStorageSet('popclosed', '1'); render(); break;
     case 'popbg': if (e.target === a && !on('smallx')) { sessionStorageSet('popclosed', '1'); render(); } break;
     case 'popgo': sessionStorageSet('popclosed', '1'); go('#/stub/アンケート回答'); break;
-    case 'repop': sessionStorageSet('popclosed', null); loggedIn = true; sessionStorageSet('login', '1'); go('#/top'); break;
+    case 'repop': sessionStorageSet('popclosed', null); loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
   }
 });
 
