@@ -311,9 +311,11 @@
   .ld-good { position: fixed; inset: 0; z-index: 95; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
   .ld-good .ld-box { background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 22px 32px; text-align: center; font-weight: bold; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
   .ld-good .ld-spin { width: 46px; height: 46px; border: 6px solid #cfe0f0; border-top-color: #22577a; border-radius: 50%; animation: ldspin .8s linear infinite; margin: 0 auto 10px; }
-  /* 悪い版：ヘッダーと同じ暗い色の小さな輪っか。画面は操作できる */
-  .ld-bad { position: fixed; z-index: 95; top: 18px; right: max(14px, calc(50vw - 196px)); width: 16px; height: 16px; pointer-events: none; }
-  .ld-bad i { display: block; width: 16px; height: 16px; border: 2px solid #5e5e5e; border-top-color: #747474; border-radius: 50%; animation: ldspin 4s linear infinite; }
+  /* 悪い版：ヘッダーと同じ暗い色の、2本の弧が逆向きに回る小さなマーク。画面は操作できる */
+  @keyframes ldspin2 { to { transform: rotate(-360deg); } }
+  .ld-bad { position: fixed; z-index: 95; top: 15px; right: max(12px, calc(50vw - 198px)); width: 22px; height: 22px; pointer-events: none; }
+  .ld-bad i { position: absolute; inset: 0; border: 2px solid transparent; border-top-color: #6c6c6c; border-bottom-color: #6c6c6c; border-radius: 50%; animation: ldspin 3s linear infinite; }
+  .ld-bad i::after { content: ""; position: absolute; inset: 3px; border: 2px solid transparent; border-left-color: #626262; border-right-color: #626262; border-radius: 50%; animation: ldspin2 2s linear infinite; }
 
   /* [ACC-1] 閉じる「×」が小さくてうすい（「閉じる」ボタンもない） */
   body.f-smallx .close-x { width: 14px; height: 14px; font-size: 11px; line-height: 14px; background: none; color: #c8c8c8; font-weight: normal; top: 5px; right: 5px; }
