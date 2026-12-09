@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WAKO Portal -ダミーサイト-</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap');
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
@@ -118,7 +119,7 @@
   .icon-row { display: flex; gap: 20px; padding: 18px 10px 6px; }
   .icon-item { position: relative; width: 82px; background: none; border: none; text-align: center; cursor: pointer; padding: 0; font-size: 14px; color: #222; }
   .icon-item svg { width: 64px; height: 64px; display: block; margin: 0 auto 8px; }
-  .badge { position: absolute; top: -8px; right: 2px; min-width: 32px; height: 32px; border-radius: 16px; background: #c0392b; color: #fff; font-weight: bold; font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .badge { position: absolute; top: -8px; right: 2px; min-width: 32px; height: 32px; border-radius: 16px; background: #9a9a9a; color: #fff; font-weight: bold; font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
   .badge.dot { min-width: 32px; }
 
   .wide-btn { display: flex; align-items: center; width: 100%; min-height: 58px; border: 1.5px solid #999; border-radius: 6px; background: #fff; font-size: 19px; font-weight: bold; cursor: pointer; margin-top: 14px; padding: 0 12px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
@@ -202,6 +203,8 @@
 
   /* 言語切り替え（ログイン画面） */
   .lang-row { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: -10px 4px 10px; font-size: 14px; font-weight: bold; color: #333; }
+  .settings-lang { padding: 18px 8px 14px; }
+  .settings-lang .lang-row { margin: 0; justify-content: space-between; }
   .lang-row select { height: 34px; font-size: 14px; border: 1.5px solid #999; border-radius: 6px; padding: 0 6px; background: #fff; }
 
   /* お知らせポップアップ（ポータルトップ） */
@@ -217,8 +220,7 @@
   .teacher { padding: 16px; font-size: 14px; line-height: 1.6; }
   .teacher h2 { font-size: 18px; margin: 0 0 6px; }
   .teacher .flaw { border: 1px solid #ccc; border-radius: 6px; padding: 10px; margin: 10px 0; }
-  .teacher .flaw label { display: flex; gap: 8px; align-items: flex-start; font-weight: bold; cursor: pointer; }
-  .teacher .flaw input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; }
+  .teacher .flaw-name { font-weight: bold; }
   .teacher .cat { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 3px; color: #fff; margin-right: 4px; }
   .cat-ud { background: #2e7d32; } .cat-aff { background: #1565c0; } .cat-sig { background: #8e24aa; } .cat-acc { background: #c0392b; } .cat-fb { background: #00838f; }
   .teacher .where { color: #555; font-size: 12px; margin: 4px 0 0 28px; }
@@ -306,7 +308,10 @@
   .dlg .mb { font-size: 16px; display: flex; gap: 10px; align-items: center; }
   .dlg .warn { flex: 0 0 auto; width: 30px; height: 30px; background: #f2c14e; clip-path: polygon(50% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; font-weight: bold; font-size: 15px; }
 
- /* ロード表示（ページ切り替え） */
+  /* 全部の文字を毛筆フォントに（読みにくくする） */
+  body.f-brushfont, body.f-brushfont * { font-family: "Yuji Boku", "HGP行書体", "HGS行書体", "HG行書体", "HGP教科書体", "Hiragino Mincho ProN", serif !important; }
+
+  /* ロード表示（ページ切り替え） */
   @keyframes ldspin { to { transform: rotate(360deg); } }
   .ld-good { position: fixed; inset: 0; z-index: 95; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
   .ld-good .ld-box { background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 22px 32px; text-align: center; font-weight: bold; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
@@ -391,15 +396,20 @@ const FLAWS = [
     where: 'ログイン画面の右上「言語」（選択肢も「英語」「中国語」…と日本語）',
     who: '日本語が読めない留学生・外国の人',
     why: '言語を切り替えたい人ほど日本語が読めない。「🌐 Language」や「English」「中文」のように、その言語で書く。' },
+  // ↓ 文字の見やすさ
+  { id: 'brushfont',   cat: 'ud',  name: 'すべての文字が毛筆フォント',
+    where: 'すべての画面',
+    who: 'だれでも（特に目が見えにくい人、日本語を学習中の人、小さな画面で見る人）',
+    why: '有効さ↓・満足度↓。飾りの強い書体は、線が細い・太いの差が大きく、小さいと読み間違える。画面の文字は、ふつうのゴシック体のように癖のない書体にする。' },
   // ↓ フィードバック（待ち時間・反応）
   { id: 'slowload',    cat: 'fb',  name: 'ページを切り替えるたびに1秒待たされる',
     where: '掲示・時間割変更・授業・ログインなど、画面を切り替えるボタンすべて（日付送りやタブ切り替えは対象外）',
     who: 'だれでも（急いでいる人、通信が遅い人ほど困る）',
     why: '効率↓・満足度↓。1秒でも毎回待たされると手間が積み重なる。待つなら「いま読み込み中」と分かる表示が必要。（ニールセン #1 システム状態の視認性）' },
   { id: 'loadmark',    cat: 'fb',  name: 'ロード表示が分かりにくい（暗い小さな輪っかだけ・操作もできてしまう）',
-    where: '「1秒待たされる」がONのとき、待っている間の画面右上（ヘッダーと同じ暗い色の小さな輪っか）',
+    where: '待っている間の画面右上（ヘッダーと同じ暗い色の、小さな2本線の輪っか）',
     who: 'だれでも（反応していないと思って何度も押す）',
-    why: '有効さ↓・満足度↓。目立たない表示だと固まったと思って押し直す。しかも押すたびに待ち時間が最初からやり直しになる。OFFだと、大きなぐるぐると「読み込み中…」を出し、待つ間は操作できなくなる。' },
+    why: '有効さ↓・満足度↓。目立たない表示だと固まったと思って押し直す。しかも押すたびに待ち時間が最初からやり直しになる。良い例は、大きなぐるぐると「読み込み中…」を出し、待つ間は操作できなくしておくこと。' },
 ];
 
 /* ---------- 状態 ---------- */
@@ -408,18 +418,10 @@ const store = {
   set(k, v) { try { localStorage.setItem('wpdummy_' + k, JSON.stringify(v)); } catch (e) {} }
 };
 // 保存済みの設定に、あとから追加した項目（未設定）はONで足す
-let flags = Object.assign(Object.fromEntries(FLAWS.map(f => [f.id, true])), store.get('flags', {}));
-(function applyQuery() {
-  const p = new URLSearchParams(location.search);
-  const bad = p.get('bad');
-  if (bad === 'all') FLAWS.forEach(f => flags[f.id] = true);
-  else if (bad === 'none') flags = {};
-  else if (bad) bad.split(',').forEach(id => flags[id.trim()] = true);
-})();
-const on = id => !!flags[id];
+// 不具合は常にすべてON（なしにする機能はない）
+const on = id => FLAWS.some(f => f.id === id);
 function applyFlags() {
-  FLAWS.forEach(f => document.body.classList.toggle('f-' + f.id, on(f.id)));
-  store.set('flags', flags);
+  FLAWS.forEach(f => document.body.classList.add('f-' + f.id));
 }
 
 const TODAY = new Date();
@@ -437,18 +439,11 @@ const NOTICES = [
   { id: 1,  t: '外部団体奨学金制度のご案内⑰', imp: false, isNew: true, from: '学生支援課' },
   { id: 2,  t: '【発表者募集！】(1/14) ジェンダーフォーラム2027', imp: false, isNew: true, from: 'ジェンダーフォーラム実行委員会' },
   { id: 3,  t: '2026年度冬期休業期間前後の窓口開室・閉室について', imp: false, isNew: true, from: '総務課' },
-  { id: 4,  t: '「コンプライアンス推進月間」の実施について', imp: false, isNew: true, from: '総務課' },
   { id: 5,  t: '【重要・全員提出必須】修学支援制度に伴う在籍状況の確認', imp: true, isNew: true, from: '学生支援課' },
   { id: 6,  t: '重要【1/8(金)締切】あなたは進路報告の手続きが済んでいません', imp: true, isNew: true, from: 'キャリア支援課' },
   { id: 7,  t: '教職・諸資格課程判定対象者の確認について', imp: true, isNew: true, from: '資格課程サポートセンター' },
   { id: 8,  t: '【学生のみなさんへ】後期授業アンケートへのご協力のお願い', imp: false, isNew: true, from: '教務課' },
-  { id: 9,  t: '2026年12月のキッチンカー出店について', imp: false, isNew: true, from: '学生生活課' },
-  { id: 10, t: '(12/17)「Open Lounge」開催のお知らせ', imp: false, isNew: true, from: '国際交流センター' },
   { id: 11, t: '大学生の起業やスタートアップに対する意識調査へのご協力', imp: false, isNew: false, from: 'キャリア支援課' },
-  { id: 12, t: '令和８年11月20日からの大雪の被害に遭われた学生のみなさんへ', imp: false, isNew: false, from: '学生支援課' },
-  { id: 13, t: '資格課程サポートセンターの開室案内：2026年12月', imp: false, isNew: false, from: '資格課程サポートセンター' },
-  { id: 14, t: '公認心理師取得プログラム説明会について', imp: false, isNew: false, from: '心理教育相談室' },
-  { id: 15, t: '【大切なお知らせ】文部科学省「全国学生調査」へのご協力のお願い', imp: false, isNew: false, from: '教務課' },
 ];
 const COURSES = [
   { day: '月曜日', per: '1限', name: '英語コミュニケーションⅠ', code: '1101', isNew: true, mat: true },
@@ -458,7 +453,7 @@ const COURSES = [
   { day: '金曜日', per: '1限', name: 'スポーツ実技', code: '1503' },
 ];
 const MENU = [
-  ['top', 'ポータルトップ(スマートフォン)', true],
+  ['top', 'ポータルトップ(スマートフォン)'],
   ['stub/出席登録', '出席登録(スマートフォンのみ)'],
   ['stub/学生時間割表', '学生時間割表'],
   ['stub/シラバス照会', 'シラバス照会'],
@@ -746,6 +741,11 @@ function viewCourses() {
 }
 
 function viewStub(name) {
+  if (name === '個人設定') return header('個人設定(スマートフォン)') + `
+  <div class="content"><div class="detail">
+    <div class="card"><div class="card-h">表示の設定</div><div class="card-b settings-lang">${langSelect()}</div></div>
+    <button class="back-btn" data-go="#/top">ポータルトップへ戻る</button>
+  </div></div>`;
   return header(name) + `
   <div class="content"><div class="detail">
     <p style="margin-top:20px">「${esc(name)}」の画面はダミーサイトでは用意していません。</p>
@@ -771,12 +771,9 @@ function viewTeacher() {
   const cats = { ud: 'UD', aff: 'アフォーダンス', sig: 'シグニファイア', fb: 'フィードバック', acc: 'アクセシビリティ（机間で話す）' };
   return `
   <div class="teacher" id="teacherPanel">
-    <h2>先生用パネル（わざと悪くする箇所）</h2>
-    <div>チェックを入れた箇所だけ、使いにくく変わります。設定はこのブラウザに保存されます。<br>
-    URLに <code>?bad=all</code> を付けて開くと全部ON、<code>?bad=none</code> で全部OFFになります。</div>
+    <h2>先生用パネル（わざと悪くしている箇所）</h2>
+    <div>このサイトは、下の箇所がずっと使いにくいままです（なしにする機能はありません）。「答え」を押すと解説が出ます。</div>
     <div class="row-btns">
-      <button data-act="allon">全部ON</button>
-      <button data-act="alloff">全部OFF</button>
       <button data-act="ans">答え（解説）を表示／非表示</button>
       <button data-go="#/login">ログイン画面へ</button>
       <button data-act="intop">ポータルトップへ</button>
@@ -784,8 +781,7 @@ function viewTeacher() {
     </div>
     ${FLAWS.map((f, i) => `
       <div class="flaw">
-        <label><input type="checkbox" data-flaw="${f.id}" ${on(f.id) ? 'checked' : ''}>
-          <span><span class="cat cat-${f.cat}">${cats[f.cat]}</span>${i + 1}. ${esc(f.name)}</span></label>
+        <div class="flaw-name"><span class="cat cat-${f.cat}">${cats[f.cat]}</span>${i + 1}. ${esc(f.name)}</div>
         <div class="where ans">場所：${esc(f.where)}</div>
         <div class="where ans">だれが困る？：${esc(f.who)}</div>
         <div class="why ans">${esc(f.why)}</div>
@@ -896,8 +892,6 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('click', e => {
-  const flawBox = e.target.closest('[data-flaw]');
-  if (flawBox) { flags[flawBox.dataset.flaw] = flawBox.checked; applyFlags(); return; }
 
   const g = e.target.closest('[data-go]');
   const a = e.target.closest('[data-act]');
@@ -932,8 +926,6 @@ document.addEventListener('click', e => {
     case 'search': searchOpen = !searchOpen; render(); break;
     case 'dosearch': searchWord = ($('#sw').value || '').trim(); render(); break;
     case 'help': toast('ヘルプはダミーサイトでは用意していません'); break;
-    case 'allon': FLAWS.forEach(f => flags[f.id] = true); render(); break;
-    case 'alloff': flags = {}; render(); break;
     case 'ans': $('#teacherPanel').classList.toggle('show-ans'); break;
     case 'intop': loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
     case 'login': doLogin(); break;
