@@ -322,6 +322,25 @@
   .ld-bad i { position: absolute; inset: 0; border: 2px solid transparent; border-top-color: #6c6c6c; border-bottom-color: #6c6c6c; border-radius: 50%; animation: ldspin 3s linear infinite; }
   .ld-bad i::after { content: ""; position: absolute; inset: 3px; border: 2px solid transparent; border-left-color: #626262; border-right-color: #626262; border-radius: 50%; animation: ldspin2 2s linear infinite; }
 
+  /* 予定の「削除」をボタンに見えなくする */
+  body.f-flatdel .card-b .ev button { border: none; background: none; color: inherit; font-size: inherit; padding: 0; cursor: default; }
+
+  /* 課題・機能選択の画面 */
+  .course-info { padding: 14px 6px; font-size: 15px; line-height: 1.6; border-bottom: 1px solid #aaa; }
+  .func-list { border: 1.5px solid #999; border-radius: 8px; margin-top: 14px; overflow: hidden; }
+  .func-list a { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 12px 0 16px; border-bottom: 1px solid #aaa; font-weight: bold; font-size: 18px; text-decoration: none; cursor: pointer; }
+  .func-list a:last-child { border-bottom: none; }
+  .task-count { text-align: right; font-size: 14px; margin-top: 10px; }
+  .task-card { display: flex; align-items: center; gap: 8px; border: 1.5px solid #888; border-radius: 10px; padding: 14px 12px 14px 16px; margin-top: 10px; cursor: pointer; }
+  .task-card .info { flex: 1; }
+  .task-card .tt { color: #8b2a22; font-weight: bold; font-size: 18px; margin-bottom: 8px; }
+  .task-card .tm { font-size: 14px; line-height: 1.7; font-weight: bold; }
+  .info-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
+  .info-table th { text-align: left; background: #eee; border: 1px solid #aaa; padding: 12px 10px; font-weight: normal; }
+  .info-table td { border: 1px solid #aaa; padding: 12px 10px; line-height: 1.8; }
+  .btn-submit { display: block; width: 100%; height: 52px; margin-top: 18px; border: none; border-radius: 6px; background: #22577a; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; }
+  .btn-submit:disabled { background: #999; cursor: default; }
+
   /* [ACC-1] 閉じる「×」が小さくてうすい（「閉じる」ボタンもない） */
   body.f-smallx .close-x { width: 14px; height: 14px; font-size: 11px; line-height: 14px; background: none; color: #c8c8c8; font-weight: normal; top: 5px; right: 5px; }
   body.f-smallx .pop-close-text { display: none; }
@@ -396,6 +415,14 @@ const FLAWS = [
     where: 'ログイン画面の右上「言語」（選択肢も「英語」「中国語」…と日本語）',
     who: '日本語が読めない留学生・外国の人',
     why: '言語を切り替えたい人ほど日本語が読めない。「🌐 Language」や「English」「中文」のように、その言語で書く。' },
+  { id: 'usdate',     cat: 'sig', name: 'スケジュールの日付がアメリカ式（月/日/年）',
+    where: '「マイスケジュールを追加する」→ 入力画面の「日付」（例：12/09/2026）',
+    who: '日本で暮らす人ほぼ全員（「年/月/日」に慣れている）',
+    why: '有効さ↓。「12/09/2026」は12月9日。日本式で「2026/12/17」と打つと弾かれ、「12/09」を9月12日と読むと予定が別の日に入る。国や地域で日付の書き方が違う。画面の他の場所（日付表示）が「年/月/日」なので、一貫性もない。（ISO 9241-110 期待との一致、ニールセン #4）' },
+  { id: 'flatdel',     cat: 'aff', name: '予定の「削除」がボタンに見えない',
+    where: 'ポータルトップで予定を入れたあと、予定の右にある「削除」（ただの文字に見える）',
+    who: 'だれでも（削除できると気づかない／逆に、文字だと思ってさわって消してしまう）',
+    why: '有効さ↓。枠も色もないと「押せる」と分からない。しかも押すと確認なしで即消える。押せるものは押せる見た目に、消す操作は確認つきにする。' },
   // ↓ 文字の見やすさ
   { id: 'brushfont',   cat: 'ud',  name: 'すべての文字が毛筆フォント',
     where: 'すべての画面',
@@ -449,9 +476,24 @@ const COURSES = [
   { day: '月曜日', per: '1限', name: '英語コミュニケーションⅠ', code: '1101', isNew: true, mat: true },
   { day: '月曜日', per: '3限', name: '情報リテラシー', code: '1205' },
   { day: '水曜日', per: '2限', name: '日本語表現', code: '1312' },
+  { day: '水曜日', per: '5限', name: '教職実践演習(中高)', code: '1630' },
   { day: '木曜日', per: '4限', name: '基礎ゼミナール', code: '1420' },
   { day: '金曜日', per: '1限', name: 'スポーツ実技', code: '1503' },
 ];
+/* 課題（教職実践演習(中高)だけ。ほかの授業にはない） */
+const TASK_AUTHOR = '教職課程 担当教員（ダミー）';
+const TASKS = {
+  '1630': [
+    { t: '模擬授業の学習指導案（第1稿）', due: 7,
+      body: '模擬授業で扱う単元の学習指導案（第1稿）を提出してください。\n\n・単元名、目標、評価規準を書くこと\n・1時間分の展開（導入・展開・まとめ）を表にまとめること\n・A4で2枚以内' },
+    { t: '教育実習の振り返りレポート', due: 14,
+      body: '教育実習（または授業観察）をふりかえり、次の3点を800字程度でまとめてください。\n\n1. うまくいったこと\n2. 難しかったこと\n3. これから身につけたいこと' },
+    { t: '授業観察シート（情報Ⅰ）', due: 21,
+      body: '情報Ⅰの授業を1回観察し、授業観察シートに記入して提出してください。\n\n・生徒の反応で印象に残った場面\n・先生の発問や説明の工夫\n・自分の模擬授業に取り入れたいこと' },
+  ],
+};
+const taskDue = n => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + n); return `${fmtDate(d)} 23:59`; };
+let submitted = new Set(store.get('submitted', []));
 const MENU = [
   ['top', 'ポータルトップ(スマートフォン)'],
   ['stub/出席登録', '出席登録(スマートフォンのみ)'],
@@ -730,13 +772,59 @@ function viewCourses() {
     <div class="term"><button class="circle-btn" data-act="none">${ICON.prev}</button>2026年度 後期</div>
     ${Object.entries(groups).map(([day, cs]) => `
       <div class="day-card"><div class="h">${esc(day)}</div>
-      ${cs.map(c => `<div class="course" data-go="#/stub/${encodeURIComponent(c.name)}">
+      ${cs.map(c => `<div class="course" data-go="#/course/${c.code}">
         <div class="info">
           ${c.per ? `<div class="per">${c.per}</div>` : ''}
           <div class="name">${esc(c.name)}<span class="code">${c.code}</span> ${c.isNew ? '<span class="newtag">NEW!!</span>' : ''}</div>
           ${c.mat ? '<span class="mat">資料</span>' : ''}
         </div>${CHEV}</div>`).join('')}
       </div>`).join('')}
+  </div>`;
+}
+
+function courseInfo(c) {
+  return `<div class="course-info">2026年度 後期<br>${c.day[0]}${parseInt(c.per)} ${esc(c.name)} [${c.code}]</div>`;
+}
+function viewCourseMenu(code) {
+  const c = COURSES.find(x => x.code === code);
+  if (!c) return viewStub('授業');
+  const stub = n => `#/stub/${encodeURIComponent(n)}`;
+  const items = [['授業資料', stub('授業資料')], ['課題提出', `#/tasks/${code}`], ['授業Q＆A登録', stub('授業Q＆A登録')], ['テスト', stub('テスト')], ['クリッカー', stub('クリッカー')], ['授業評価回答', stub('授業評価回答')]];
+  return header('機能選択') + `
+  <div class="content">${courseInfo(c)}
+    <div class="func-list">${items.map(([l, h]) => `<a data-go="${h}">${esc(l)}${CHEV}</a>`).join('')}</div>
+    <button class="back-btn" data-go="#/courses">授業・講座選択へ戻る</button>
+  </div>`;
+}
+function viewTasks(code) {
+  const c = COURSES.find(x => x.code === code);
+  if (!c) return viewStub('課題提出');
+  const list = TASKS[code] || [];
+  return header('課題提出') + `
+  <div class="content">${courseInfo(c)}
+    ${list.length ? `<div class="task-count">${list.length}件</div>` : ''}
+    ${list.map((t, i) => `
+      <div class="task-card" data-go="#/task/${code}/${i}">
+        <div class="info"><div class="tt">${esc(t.t)}</div>
+        <div class="tm">提出期限：${taskDue(t.due)}<br>作成者：${esc(TASK_AUTHOR)}<br>提出状況：${submitted.has(code + ':' + i) ? '提出済' : '未提出'}</div></div>${CHEV}
+      </div>`).join('') || '<div class="empty">この授業に提出する課題はありません。</div>'}
+    <button class="back-btn" data-go="#/course/${code}">機能選択へ戻る</button>
+  </div>`;
+}
+function viewTask(code, i) {
+  const c = COURSES.find(x => x.code === code), t = (TASKS[code] || [])[i];
+  if (!c || !t) return viewStub('課題');
+  const done = submitted.has(code + ':' + i);
+  return header('課題提出') + `
+  <div class="content">${courseInfo(c)}
+    <table class="info-table">
+      <tr><th>課題名</th></tr><tr><td>${esc(t.t)}</td></tr>
+      <tr><th>提出期限</th></tr><tr><td>${taskDue(t.due)}</td></tr>
+      <tr><th>提出状況</th></tr><tr><td>${done ? '提出済' : '未提出'}</td></tr>
+      <tr><th>課題内容</th></tr><tr><td>${esc(t.body).replace(/\n/g, '<br>')}</td></tr>
+    </table>
+    <button class="btn-submit" data-act="submit" data-v="${code}:${i}" ${done ? 'disabled' : ''}>${done ? '提出済みです' : '提出する'}</button>
+    <button class="back-btn" data-go="#/tasks/${code}">課題一覧へ戻る</button>
   </div>`;
 }
 
@@ -792,6 +880,12 @@ function viewTeacher() {
 
 /* ---------- スケジュール追加モーダル ---------- */
 const KINDS = ['授業', '課題', 'バイト', 'その他'], LEVELS = ['普通', '重要', '急ぎ'];
+function parseUSDate(str) {   // 月/日/年 だけ受けつける
+  const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(str);
+  if (!m) return null;
+  const mo = +m[1], d = +m[2], y = +m[3], dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d ? ymd(dt) : null;
+}
 function openScheduleModal() {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   const save = '<button class="btn-primary" data-m="save">保存</button>';
@@ -805,7 +899,7 @@ function openScheduleModal() {
   bg.innerHTML = `<div class="modal">
     <div class="mh">マイスケジュールを追加する</div>
     <div class="mb">
-      <label>日付</label><input type="date" id="m-date" value="${ymd(curDate)}">
+      <label>日付</label><input type="text" id="m-date" inputmode="numeric" placeholder="MM/DD/YYYY" value="${pad(curDate.getMonth() + 1)}/${pad(curDate.getDate())}/${curDate.getFullYear()}">
       <label>件名</label><input id="m-title" placeholder="例：ゼミ発表">
       <label>時刻（空欄なら終日）</label><input type="time" id="m-time">
       ${kindHtml}
@@ -820,7 +914,8 @@ function openScheduleModal() {
     if (m === 'save') {
       const title = $('#m-title').value.trim();
       if (!title) { $('#m-title').style.borderColor = '#c0392b'; $('#m-title').placeholder = '件名を入力してください'; return; }
-      const date = $('#m-date').value || ymd(curDate);
+      const date = parseUSDate($('#m-date').value);
+      if (!date) { $('#m-date').style.borderColor = '#c0392b'; toast('日付の形式が正しくありません'); return; }
       schedules.push({ id: Date.now(), date, title, time: $('#m-time').value });
       store.set('schedules', schedules);
       const [y, mo, d] = date.split('-').map(Number); curDate = new Date(y, mo - 1, d);
@@ -867,6 +962,9 @@ function render() {
   else if (path === 'notices') { if (params.get('tab')) noticeTab = params.get('tab'); html = viewNotices(); }
   else if (path.startsWith('notice/')) html = viewNotice(path.split('/')[1]);
   else if (path === 'courses') html = viewCourses();
+  else if (path.startsWith('course/')) html = viewCourseMenu(path.split('/')[1]);
+  else if (path.startsWith('tasks/')) html = viewTasks(path.split('/')[1]);
+  else if (path.startsWith('task/')) { const q = path.split('/'); html = viewTask(q[1], +q[2]); }
   else if (path.startsWith('stub/')) html = viewStub(decodeURIComponent(path.slice(5)));
   else html = viewStub('ページが見つかりません');
   app.innerHTML = html + (path === 'login' ? '' : viewDrawer());
@@ -929,6 +1027,7 @@ document.addEventListener('click', e => {
     case 'ans': $('#teacherPanel').classList.toggle('show-ans'); break;
     case 'intop': loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
     case 'login': doLogin(); break;
+    case 'submit': submitted.add(v); store.set('submitted', [...submitted]); toast('提出しました（ダミー）'); render(); break;
     case 'closepop': sessionStorageSet('popclosed', '1'); render(); break;
     case 'popbg': if (e.target === a && !on('smallx')) { sessionStorageSet('popclosed', '1'); render(); } break;
     case 'popgo': sessionStorageSet('popclosed', '1'); go('#/stub/アンケート回答'); break;
