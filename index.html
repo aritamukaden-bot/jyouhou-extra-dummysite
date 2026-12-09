@@ -387,7 +387,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('wpdummy_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('wpdummy_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-let flags = store.get('flags', null) || Object.fromEntries(FLAWS.map(f => [f.id, true]));
+// 保存済みの設定に、あとから追加した項目（未設定）はONで足す
+let flags = Object.assign(Object.fromEntries(FLAWS.map(f => [f.id, true])), store.get('flags', {}));
 (function applyQuery() {
   const p = new URLSearchParams(location.search);
   const bad = p.get('bad');
