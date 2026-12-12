@@ -1000,7 +1000,7 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && (e.target.id === 'uid' || e.target.id === 'upw')) { e.preventDefault(); doLogin(); }
+  if (e.key === 'Enter' && (e.target.id === 'uid' || e.target.id === 'upw')) { e.preventDefault(); /* Enterではログインしない（LOGINボタンを押す） */ }
 });
 
 document.addEventListener('click', e => {
