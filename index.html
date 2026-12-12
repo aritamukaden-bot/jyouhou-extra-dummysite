@@ -200,7 +200,7 @@
   .btn-primary { background: #22577a; color: #fff; border: none; }
   .btn-sub { background: #fff; color: #333; border: 1.5px solid #999; }
 
-  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; z-index: 80; }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; z-index: 80; width: max-content; max-width: 88vw; text-align: center; }
 
   /* 言語切り替え（ログイン画面） */
   .lang-row { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin: -10px 4px 10px; font-size: 14px; font-weight: bold; color: #333; }
@@ -515,7 +515,12 @@ const taskDue = n => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(),
 let submitted = new Set(store.get('submitted', []));
 const MENU = [
   ['top', 'ポータルトップ(スマートフォン)'],
+  ['stub/出席登録', '出席登録(スマートフォンのみ)'],
+  ['stub/学生時間割表', '学生時間割表'],
+  ['stub/シラバス照会', 'シラバス照会'],
   ['notices', '掲示板'],
+  ['stub/成績照会', '成績照会'],
+  ['stub/個人設定', '個人設定(スマートフォン)'],
   ['logout', 'ログアウト'],
 ];
 const FAVS = [
@@ -533,7 +538,8 @@ const fmtDate = d => `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDat
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
 }
 let route = location.hash || '#/login';
 let loggedIn = false;
@@ -1002,8 +1008,14 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   const a = e.target.closest('[data-act]');
   if (g && (!a || g.contains(a) === false || g === a)) {
-    e.preventDefault(); drawerOpen = false;
+    e.preventDefault(); const wasOpen = drawerOpen; drawerOpen = false;
     const target = g.dataset.go;
+    const sp = pathOf(target);
+    if (sp.startsWith('stub/') && decodeURIComponent(sp.slice(5)) !== '個人設定') {
+      /* 用意していないページ：遅延なく、ページを移動せずに下にポップを出す */
+      toast('「' + decodeURIComponent(sp.slice(5)) + '」の画面はダミーサイトでは用意していません。');
+      drawerOpen = wasOpen; return;
+    }
     if (target === '#/logout' && !on('logout')) {
       if (!confirmLogout()) return;
     }
@@ -1038,7 +1050,7 @@ document.addEventListener('click', e => {
     case 'submit': submitted.add(v); store.set('submitted', [...submitted]); toast('提出しました（ダミー）'); render(); break;
     case 'closepop': sessionStorageSet('popclosed', '1'); render(); break;
     case 'popbg': if (e.target === a && !on('smallx')) { sessionStorageSet('popclosed', '1'); render(); } break;
-    case 'popgo': sessionStorageSet('popclosed', '1'); go('#/stub/アンケート回答'); break;
+    case 'popgo': sessionStorageSet('popclosed', '1'); toast('「アンケート回答」の画面はダミーサイトでは用意していません。'); render(); break;
     case 'repop': sessionStorageSet('popclosed', null); loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
   }
 });
