@@ -312,6 +312,14 @@
   /* 全部の文字を毛筆フォントに（読みにくくする） */
   body.f-brushfont, body.f-brushfont * { font-family: "Yuji Boku", "HGP行書体", "HGS行書体", "HG行書体", "HGP教科書体", "Hiragino Mincho ProN", serif !important; }
 
+  /* 課題の内容：色・大きさ・背景がばらばらで、どこが大事か分からない */
+  body.f-taskbusy .tb { line-height: 1.55; font-size: 15px; padding: 4px 2px; }
+  body.f-taskbusy .tb .c1 { color: #d6001c; } body.f-taskbusy .tb .c2 { color: #0a3cff; } body.f-taskbusy .tb .c3 { color: #00a040; }
+  body.f-taskbusy .tb .c4 { color: #ff6a00; } body.f-taskbusy .tb .c5 { color: #9b00c8; } body.f-taskbusy .tb .c6 { color: #00b5b5; } body.f-taskbusy .tb .c7 { color: #b89a00; }
+  body.f-taskbusy .tb .hl { background: #fff200; } body.f-taskbusy .tb .hl2 { background: #8dff8d; } body.f-taskbusy .tb .hl3 { background: #ffb3dc; }
+  body.f-taskbusy .tb .rv { background: #0a3cff; color: #fff200; font-weight: bold; padding: 0 4px; }
+  body.f-taskbusy .tb .big { font-size: 22px; font-weight: bold; } body.f-taskbusy .tb .mid { font-size: 17px; } body.f-taskbusy .tb .sm { font-size: 11px; } body.f-taskbusy .tb .it { font-style: italic; }
+
   /* ロード表示（ページ切り替え） */
   @keyframes ldspin { to { transform: rotate(360deg); } }
   .ld-good { position: fixed; inset: 0; z-index: 95; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
@@ -429,6 +437,10 @@ const FLAWS = [
     where: 'ログイン後のすべての画面（ログイン画面だけはふつうの書体）',
     who: 'だれでも（特に目が見えにくい人、日本語を学習中の人、小さな画面で見る人）',
     why: '有効さ↓・満足度↓。飾りの強い書体は、線が細い・太いの差が大きく、小さいと読み間違える。画面の文字は、ふつうのゴシック体のように癖のない書体にする。' },
+  { id: 'taskbusy',   cat: 'ud',  name: '課題の内容が色とりどりで、どこが大事か分からない',
+    where: '授業・講座選択 → 教職実践演習 → 課題提出 → 課題の内容',
+    who: 'だれでも（特に急いでいる人）',
+    why: '有効さ↓・満足度↓。色・大きさ・下線・背景がばらばらで、全部が目立つ＝どこも目立たない。大事なこと（A4で2枚以内・PDF・ファイル名）を見落とす。大事なところだけ目立たせ、色は2〜3色にそろえる。' },
   // ↓ フィードバック（待ち時間・反応）
   { id: 'slowload',    cat: 'fb',  name: 'ページを切り替えるたびに1秒待たされる',
     where: '掲示・時間割変更・授業・ログインなど、画面を切り替えるボタンすべて（日付送りやタブ切り替えは対象外）',
@@ -486,11 +498,17 @@ const TASK_AUTHOR = '教職課程 担当教員（ダミー）';
 const TASKS = {
   '1630': [
     { t: '模擬授業の学習指導案（第1稿）', due: 1,
-      body: '模擬授業で扱う単元の学習指導案（第1稿）を提出してください。\n\n・単元名、目標、評価規準を書くこと\n・1時間分の展開（導入・展開・まとめ）を表にまとめること\n・A4で2枚以内' },
-    { t: '教育実習の振り返りレポート', due: 14,
-      body: '教育実習（または授業観察）をふりかえり、次の3点を800字程度でまとめてください。\n\n1. うまくいったこと\n2. 難しかったこと\n3. これから身につけたいこと' },
-    { t: '授業観察シート（情報Ⅰ）', due: 21,
-      body: '情報Ⅰの授業を1回観察し、授業観察シートに記入して提出してください。\n\n・生徒の反応で印象に残った場面\n・先生の発問や説明の工夫\n・自分の模擬授業に取り入れたいこと' },
+      html: `<div class="tb">
+<span class="c1 big">【必読】</span><span class="c2 mid">模擬授業で扱う単元の</span><span class="c4 hl big">学習指導案（第1稿）</span><span class="c5">を提出してください。</span><br>
+<span class="c6 big it">★単元名・目標・評価規準を書くこと★</span><span class="c3 sm">（略さない）</span><br>
+<span class="c7 hl2 mid">1時間分の展開（導入・展開・まとめ）</span><span class="c1">を</span><span class="c2 big"><u>表</u></span><span class="c4">にまとめること</span><br>
+<span class="rv big">A4で2枚以内</span><span class="c3 mid">／</span><span class="c5 hl3 mid">PDF形式</span><span class="c1 sm">（Wordは不可）</span><br>
+<span class="c4 big it">ファイル名は</span><span class="c2 hl mid">「学籍番号_氏名」</span><span class="c6">とすること！</span><br>
+<span class="c1 sm">※提出後の差し替えは</span><span class="c3 big">できません</span><span class="c5 mid">。</span><span class="c7 hl2">誤字・脱字に注意！</span><br>
+<span class="c2 mid it">評価の観点：</span><span class="c4 hl">目標との一致</span><span class="c5">・</span><span class="c6 big">展開の工夫</span><span class="c1">・</span><span class="c3 hl3">評価規準の書き方</span><br>
+<span class="c5 sm">質問は授業の前後に担当教員まで。</span><span class="rv mid">締切厳守！！</span>
+</div>`,
+      body: '' },
   ],
 };
 const taskDue = n => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + n); return `${fmtDate(d)} 23:59`; };
@@ -822,7 +840,7 @@ function viewTask(code, i) {
       <tr><th>課題名</th></tr><tr><td>${esc(t.t)}</td></tr>
       <tr><th>提出期限</th></tr><tr><td>${taskDue(t.due)}</td></tr>
       <tr><th>提出状況</th></tr><tr><td>${done ? '提出済' : '未提出'}</td></tr>
-      <tr><th>課題内容</th></tr><tr><td>${esc(t.body).replace(/\n/g, '<br>')}</td></tr>
+      <tr><th>課題内容</th></tr><tr><td>${t.html ? t.html : esc(t.body).replace(/\n/g, '<br>')}</td></tr>
     </table>
     <button class="btn-submit" data-act="submit" data-v="${code}:${i}" ${done ? 'disabled' : ''}>${done ? '提出済みです' : '提出する'}</button>
     <button class="back-btn" data-go="#/tasks/${code}">課題一覧へ戻る</button>
