@@ -447,10 +447,10 @@ const FLAWS = [
     where: '掲示・時間割変更・授業・ログインなど、画面を切り替えるボタンすべて（日付送りやタブ切り替えは対象外）',
     who: 'だれでも（急いでいる人、通信が遅い人ほど困る）',
     why: '効率↓・満足度↓。1秒でも毎回待たされると手間が積み重なる。待つなら「いま読み込み中」と分かる表示が必要。（ニールセン #1 システム状態の視認性）' },
-  { id: 'loadmark',    cat: 'fb',  name: 'ロード表示が分かりにくい（暗い小さな輪っかだけ・操作もできてしまう）',
-    where: '待っている間の画面右上（ヘッダーと同じ暗い色の、小さな2本線の輪っか）',
+  { id: 'loadmark',    cat: 'fb',  name: '待っている間、ロード表示が出ない',
+    where: '画面を切り替えるとき・課題を提出するとき',
     who: 'だれでも（反応していないと思って何度も押す）',
-    why: '有効さ↓・満足度↓。目立たない表示だと固まったと思って押し直す。しかも押すたびに待ち時間が最初からやり直しになる。良い例は、大きなぐるぐると「読み込み中…」を出し、待つ間は操作できなくしておくこと。' },
+    why: '有効さ↓・満足度↓。何も表示されないと、押せたのか分からず押し直す。画面の切り替えは押し直すたびに待ち時間が最初からになる。良い例は、大きなぐるぐると「読み込み中…」を出し、待つ間は操作できなくしておくこと。' },
 ];
 
 /* ---------- 状態 ---------- */
@@ -481,10 +481,6 @@ const NOTICES = [
   { id: 2,  t: '【発表者募集！】(1/14) ジェンダーフォーラム2027', imp: false, isNew: true, from: 'ジェンダーフォーラム実行委員会' },
   { id: 3,  t: '2026年度冬期休業期間前後の窓口開室・閉室について', imp: false, isNew: true, from: '総務課' },
   { id: 5,  t: '【重要・全員提出必須】修学支援制度に伴う在籍状況の確認', imp: true, isNew: true, from: '学生支援課' },
-  { id: 6,  t: '重要【1/8(金)締切】あなたは進路報告の手続きが済んでいません', imp: true, isNew: true, from: 'キャリア支援課' },
-  { id: 7,  t: '教職・諸資格課程判定対象者の確認について', imp: true, isNew: true, from: '資格課程サポートセンター' },
-  { id: 8,  t: '【学生のみなさんへ】後期授業アンケートへのご協力のお願い', imp: false, isNew: true, from: '教務課' },
-  { id: 11, t: '大学生の起業やスタートアップに対する意識調査へのご協力', imp: false, isNew: false, from: 'キャリア支援課' },
 ];
 const COURSES = [
   { day: '月曜日', per: '1限', name: '英語コミュニケーションⅠ', code: '1101', isNew: true, mat: true },
@@ -548,18 +544,20 @@ let loggedIn = false;
 /* ページ切り替え。「slowload」がONのときは1秒待ってから切り替える */
 let loadTimer = null;
 const pathOf = h => String(h).replace(/^#\/?/, '').split('?')[0];
-function showLoading() {
-  hideLoading();
-  const d = document.createElement('div'); d.id = 'ld';
-  if (on('loadmark')) { d.className = 'ld-bad'; d.innerHTML = '<i></i>'; }
-  else { d.className = 'ld-good'; d.innerHTML = '<div class="ld-box"><div class="ld-spin"></div><div>読み込み中…</div></div>'; }
+/* 開ける授業は水曜5限（教職実践演習）だけ。ほかはポップを出して開かない */
+function showClosed() {
+  if ($('#closed')) return;
+  const d = document.createElement('div'); d.className = 'modal-bg'; d.id = 'closed'; d.style.zIndex = 70;
+  d.innerHTML = '<div class="modal dlg"><div class="mh">お知らせ</div><div class="mb"><span class="warn">!</span>この授業は開けません。</div><div class="mf"><button class="btn-primary">閉じる</button></div></div>';
+  d.querySelector('button').onclick = () => d.remove();
   document.body.appendChild(d);
 }
-function hideLoading() { const d = $('#ld'); if (d) d.remove(); }
 const go = (h, instant) => {
+  const m = pathOf(h).match(/^(?:course|tasks|task)\/([^\/]+)/);
+  if (m && m[1] !== '1630') { showClosed(); return; }
   const quick = instant || !on('slowload') || /^(login|teacher|logout)$/.test(pathOf(h)) || pathOf(h) === pathOf(route);
   if (quick) {
-    clearTimeout(loadTimer); hideLoading();
+    clearTimeout(loadTimer);
     route = h;
     try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
     render();
@@ -568,10 +566,8 @@ const go = (h, instant) => {
   drawerOpen = false;
   const dr = document.querySelector('.drawer'); if (dr) dr.classList.remove('open');
   const db = document.querySelector('.drawer-bg'); if (db) db.style.display = 'none';
-  showLoading();
   clearTimeout(loadTimer);   // 押し直すと、待ち時間が最初からになる
   loadTimer = setTimeout(() => {
-    hideLoading();
     route = h;
     try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
     render(); window.scrollTo(0, 0);
@@ -696,12 +692,12 @@ function viewTop() {
     ${calOpen ? viewCalendar() : ''}
     <div class="sect">
       <div class="sect-row sect-head" data-act="sect" data-v="imp"><span class="minus ${sectOpen.imp ? '' : 'plus'}"></span>重要</div>
-      ${sectOpen.imp ? `<div class="sect-row" data-go="#/notices?tab=important">掲示11件／アンケート1件${CHEV}</div>` : ''}
+      ${sectOpen.imp ? `<div class="sect-row" data-go="#/notices?tab=important">掲示${NOTICES.filter(n => n.imp).length}件／アンケート1件${CHEV}</div>` : ''}
       <div class="sect-row sect-head" data-act="sect" data-v="due"><span class="minus ${sectOpen.due ? '' : 'plus'}"></span>期限あり</div>
       ${sectOpen.due ? `<div class="sect-row" data-go="#/stub/アンケート回答">アンケート1件${CHEV}</div>` : ''}
     </div>
     <div class="icon-row">
-      <button class="icon-item" data-go="#/notices">${ICON.board}<span class="badge">${unread + 39}</span>掲示</button>
+      <button class="icon-item" data-go="#/notices">${ICON.board}<span class="badge">${unread}</span>掲示</button>
       <button class="icon-item" data-go="#/notices?tab=change">${ICON.table}時間割変更</button>
       <button class="icon-item" data-go="#/courses">${ICON.class}<span class="badge dot"></span><span style="font-size:12px">ｸﾗｽﾌﾟﾛﾌｧｲﾙ</span></button>
     </div>
