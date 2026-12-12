@@ -1047,13 +1047,24 @@ document.addEventListener('click', e => {
     case 'ans': $('#teacherPanel').classList.toggle('show-ans'); break;
     case 'intop': loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
     case 'login': doLogin(); break;
-    case 'submit': submitted.add(v); store.set('submitted', [...submitted]); toast('提出しました（ダミー）'); render(); break;
+    case 'submit': submitTask(v); break;
     case 'closepop': sessionStorageSet('popclosed', '1'); render(); break;
     case 'popbg': if (e.target === a && !on('smallx')) { sessionStorageSet('popclosed', '1'); render(); } break;
     case 'popgo': sessionStorageSet('popclosed', '1'); toast('「アンケート回答」の画面はダミーサイトでは用意していません。'); render(); break;
     case 'repop': sessionStorageSet('popclosed', null); loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
   }
 });
+
+/* 課題の提出：わざと3秒遅らせる。読み込みマークも出さない（押せたのか分からない） */
+const submitting = new Set();
+function submitTask(v) {
+  if (submitting.has(v)) return;   // 待っている間の連打は無視する
+  submitting.add(v);
+  setTimeout(() => {
+    submitting.delete(v);
+    submitted.add(v); store.set('submitted', [...submitted]); toast('提出しました（ダミー）'); render();
+  }, 3000);
+}
 
 function confirmLogout() {
   // 通常版：ログアウト前に確認する（悪い版は確認なしで即ログアウト）
