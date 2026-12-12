@@ -952,6 +952,8 @@ function parseHash() {
 function render() {
   applyFlags();
   const { path, params } = parseHash();
+  // 毛筆フォントはログイン後だけ（ログイン画面では、LOGINの形の悪さに気づけるよう、ふつうの書体にする）
+  document.body.classList.toggle('f-brushfont', path !== 'login' && path !== 'teacher');
   const app = $('#app');
   if (path === 'teacher') { app.innerHTML = viewTeacher(); window.scrollTo(0, 0); return; }
   if (path === 'logout') { loggedIn = false; sessionStorageSet('login', null); drawerOpen = false; go('#/login', true); return; }
