@@ -1049,7 +1049,7 @@ document.addEventListener('click', e => {
     case 'submit': submitTask(v); break;
     case 'closepop': sessionStorageSet('popclosed', '1'); render(); break;
     case 'popbg': if (e.target === a && !on('smallx')) { sessionStorageSet('popclosed', '1'); render(); } break;
-    case 'popgo': sessionStorageSet('popclosed', '1'); toast('「アンケート回答」の画面はダミーサイトでは用意していません。'); render(); break;
+    case 'popgo': toast('「アンケート回答」の画面はダミーサイトでは用意していません。'); break;   // 下に出すだけで、ポップは閉じない
     case 'repop': sessionStorageSet('popclosed', null); loggedIn = true; sessionStorageSet('login', '1'); go('#/top', true); break;
   }
 });
