@@ -834,7 +834,7 @@ function viewTask(code, i) {
       <tr><th>課題内容</th></tr><tr><td>${t.html ? t.html : esc(t.body).replace(/\n/g, '<br>')}</td></tr>
     </table>
     <textarea class="submit-text" rows="3" data-draft="${code}:${i}" aria-label="提出する内容" ${done ? 'disabled' : ''}>${esc(drafts[code + ':' + i] || '')}</textarea>
-    <button class="btn-submit" data-act="submit" data-v="${code}:${i}" ${done ? 'disabled' : ''}>${done ? '提出済みです' : '提出する'}</button>
+    <button class="btn-submit" data-act="submit" data-v="${code}:${i}">${done ? '提出済みです' : '提出する'}</button>
     <button class="back-btn" data-go="#/tasks/${code}">課題一覧へ戻る</button>
   </div>`;
 }
@@ -1054,14 +1054,13 @@ document.addEventListener('click', e => {
   }
 });
 
-/* 課題の提出：わざと3秒遅らせる。読み込みマークも出さない（押せたのか分からない） */
-const submitting = new Set();
+/* 課題の提出：わざと3秒遅らせる。読み込みマークも出さない（押せたのか分からない）
+   押すたびに「提出済 ⇔ 未提出」が切り替わる。待っている間の連打も、押した回数だけ切り替わる */
 function submitTask(v) {
-  if (submitting.has(v)) return;   // 待っている間の連打は無視する
-  submitting.add(v);
   setTimeout(() => {
-    submitting.delete(v);
-    submitted.add(v); toast('提出しました（ダミー）'); render();
+    if (submitted.delete(v)) toast('提出を取り消しました（ダミー）');
+    else { submitted.add(v); toast('提出しました（ダミー）'); }
+    render();
   }, 3000);
 }
 
